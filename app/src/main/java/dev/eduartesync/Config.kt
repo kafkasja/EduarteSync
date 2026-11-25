@@ -7,7 +7,7 @@ object Config {
     const val PORTAL_HOST = "talnet-student.educus.nl"
 
     /** Where new versions are published. */
-    const val GITHUB_REPO = "kafkasja/iCalForEduarte"
+    const val GITHUB_REPO = "kafkasja/EduarteSync"
 
     const val ACCOUNT_NAME = "Eduarte Sync"
     const val CALENDAR_NAME = "Eduarte rooster"
