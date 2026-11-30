@@ -1,0 +1,135 @@
+name: Download site
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'site/**'
+      - '.github/workflows/pages.yml'
+  release:
+    types: [published, edited]
+  workflow_run:
+    workflows:
+      - 'Release APK'
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Build site with latest release link
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import shutil
+          import urllib.request
+          from datetime import datetime
+          from pathlib import Path
+
+          repo = os.environ["REPO"]
+          token = os.environ["GH_TOKEN"]
+
+          dist = Path("dist")
+          if dist.exists():
+              shutil.rmtree(dist)
+          shutil.copytree("site", dist)
+
+          def api_get(url):
+              req = urllib.request.Request(url, headers={
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "User-Agent": "eduartesync-pages-build",
+              })
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  return resp.read()
+
+          def fmt_mb(n):
+              mb = n / (1024 * 1024)
+              return f"{mb:.1f} MB" if mb >= 10 else f"{mb:.2f} MB"
+
+          try:
+              rel = json.loads(api_get(f"https://api.github.com/repos/{repo}/releases/latest"))
+          except Exception as exc:
+              print(f"Could not fetch latest release ({exc}); keeping checked-in fallback.")
+              raise SystemExit(0)
+
+          apk = next((a for a in rel.get("assets", []) if a["name"].lower().endswith(".apk")), None)
+          out = {
+              "tag": rel["tag_name"],
+              "name": rel.get("name") or rel["tag_name"],
+              "published_at": rel.get("published_at"),
+              "html_url": rel.get("html_url"),
+              "apk": {
+                  "name": apk["name"],
+                  "size": apk["size"],
+                  "url": apk["browser_download_url"],
+              } if apk else None,
+          }
+          (dist / "release.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+
+          html = (dist / "index.html").read_text(encoding="utf-8")
+          html = re.sub(
+              r'(<span class="pill pill-accent" id="release-version">)[^<]*(</span>)',
+              rf'\g<1>{out["tag"]}\g<2>',
+              html,
+          )
+          if out.get("published_at"):
+              dt = datetime.fromisoformat(out["published_at"].replace("Z", "+00:00"))
+              date_str = f"Released {dt.day} {dt.strftime('%b %Y')}"
+              html = re.sub(
+                  r'(<span class="pill" id="release-date">)[^<]*(</span>)',
+                  rf'\g<1>{date_str}\g<2>',
+                  html,
+              )
+          if out["apk"]:
+              a = out["apk"]
+              html = re.sub(
+                  r'(id="dl-android"\s+href=")[^"]*(")',
+                  rf'\g<1>{a["url"]}\g<2>',
+                  html,
+              )
+              html = re.sub(
+                  r'(<p class="file-meta" id="meta-android">)\s*.*?\s*(</p>)',
+                  rf'\g<1><code>{a["name"]}</code> &middot; {fmt_mb(a["size"])}\g<2>',
+                  html,
+                  flags=re.S,
+              )
+          (dist / "index.html").write_text(html, encoding="utf-8")
+          print(f"Built EduarteSync download site for {out['tag']}.")
+          PY
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
