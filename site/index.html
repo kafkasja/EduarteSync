@@ -3,35 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f8f8f6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0c0e" media="(prefers-color-scheme: dark)">
   <meta name="description" content="Download Eduarte Sync for Android — sync your Talnet Eduarte schedule into your phone's calendar, and view grades, attendance, and school documents in one app.">
   <title>Eduarte Sync — Android App</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%231E88E5'/%3E%3Cpath fill='%23FFFFFF' d='M32 34h44a5 5 0 0 1 5 5v36a5 5 0 0 1-5 5H32a5 5 0 0 1-5-5V39a5 5 0 0 1 5-5z'/%3E%3Cpath fill='%23FFFFFF' d='M40 26h5v12h-5zm23 0h5v12h-5z'/%3E%3Cpath fill='%231565C0' d='M27 44h54v5H27z'/%3E%3Cpath fill='%231E88E5' d='M35 55h10v8H35zm14 0h10v8H49zm14 0h10v8H63zM35 67h10v8H35zm14 0h10v8H49z'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23111110'/%3E%3Crect x='23' y='5' width='4' height='4' rx='1' fill='%234ade80'/%3E%3Cpath d='M9.5 7.5h3.2v9.1l5.4-5.5h4l-5.6 5.6 6 7.8h-3.9l-4.3-5.9-1.6 1.6v4.3H9.5z' fill='%23f8f8f6'/%3E%3C/svg%3E">
+  <link rel="preload" href="./fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="./theme.js"></script>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <header class="bar">
     <div class="bar-in">
       <div class="brand-group">
-        <a class="back-link" href="https://kafkasja.com">&larr; kafkasja.com</a>
-        <span class="sep" aria-hidden="true">/</span>
-        <span class="brand">
-          <span class="mark" aria-hidden="true">
-            <svg viewBox="0 0 108 108" width="28" height="28">
-              <rect width="108" height="108" rx="22" fill="#1E88E5"/>
-              <path fill="#FFFFFF" d="M32 34h44a5 5 0 0 1 5 5v36a5 5 0 0 1-5 5H32a5 5 0 0 1-5-5V39a5 5 0 0 1 5-5z"/>
-              <path fill="#FFFFFF" d="M40 26h5v12h-5zm23 0h5v12h-5z"/>
-              <path fill="#1565C0" d="M27 44h54v5H27z"/>
-              <path fill="#1E88E5" d="M35 55h10v8H35zm14 0h10v8H49zm14 0h10v8H63zM35 67h10v8H35zm14 0h10v8H49z"/>
-            </svg>
-          </span>
-          Eduarte Sync
-        </span>
+        <a class="brand" href="https://kafkasja.com"><span class="mark" aria-hidden="true"></span>kafkasja</a>
+        <span class="brand-sub">/ eduarte</span>
       </div>
       <nav class="bar-nav" aria-label="Links">
         <a href="#install">Install guide</a>
         <a href="https://github.com/kafkasja/EduarteSync/releases" target="_blank" rel="noopener">All versions</a>
         <a href="https://github.com/kafkasja/EduarteSync" target="_blank" rel="noopener">GitHub</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch color theme"><span class="theme-dot" aria-hidden="true"></span><span data-theme-label>Theme</span></button>
       </nav>
     </div>
   </header>
@@ -39,8 +32,8 @@
   <main class="wrap">
     <section class="hero">
       <div class="meta-row">
-        <span class="pill pill-accent" id="release-version">v0.10</span>
-        <span class="pill" id="release-date">Released 8 Nov 2026</span>
+        <span class="pill pill-accent" id="release-version">v0.11</span>
+        <span class="pill" id="release-date">Released 30 Nov 2026</span>
         <span class="pill">Android 8+ &middot; No server &middot; No ads</span>
       </div>
       <h1>Eduarte Sync</h1>
@@ -52,27 +45,31 @@
 
     <section class="section" aria-labelledby="download-heading">
       <div class="section-head">
-        <h2 id="download-heading">Download</h2>
-        <span class="hint-inline">No GitHub account needed</span>
+        <h2 id="download-heading"><span class="sec-num">01 /</span> Download</h2>
+        <span class="sec-meta">Direct APK &middot; No GitHub account needed</span>
       </div>
 
       <p class="note note-info" id="non-android-note" hidden>
         Eduarte Sync is an Android app. Open <strong>eduarte.kafkasja.com</strong> on your Android phone to download and install it directly.
       </p>
 
-      <article class="card dl-card">
+      <article class="panel dl-card">
+        <div class="dl-top">
+          <span class="cell-idx">01 &middot; ANDROID 8.0+</span>
+          <span class="cell-idx">SIGNED RELEASE BUILD</span>
+        </div>
         <div class="dl-main">
           <div>
             <h3>Android APK</h3>
-            <p class="muted small">Requires Android 8.0 or newer &middot; Signed release build</p>
+            <p class="muted small">English &amp; Dutch &middot; Works completely on your phone</p>
             <p class="file-meta" id="meta-android">
-              <code>EduarteSync-v0.10.apk</code> &middot; 5.20 MB
+              <code>EduarteSync-v0.11.apk</code> &middot; 5.38 MB
             </p>
           </div>
           <a
             class="btn btn-primary btn-lg"
             id="dl-android"
-            href="https://github.com/kafkasja/EduarteSync/releases/download/v0.10/EduarteSync-v0.10.apk"
+            href="https://github.com/kafkasja/EduarteSync/releases/download/v0.11/EduarteSync-v0.11.apk"
           >
             Download APK
           </a>
@@ -86,11 +83,11 @@
 
     <section class="section" id="install" aria-labelledby="install-heading">
       <div class="section-head">
-        <h2 id="install-heading">How to install</h2>
-        <span class="hint-inline">Takes about 2 minutes</span>
+        <h2 id="install-heading"><span class="sec-num">02 /</span> How to install</h2>
+        <span class="sec-meta">Takes about 2 minutes</span>
       </div>
 
-      <div class="card">
+      <div class="panel">
         <ol class="steps">
           <li>Open this page on your Android phone and tap <strong>Download APK</strong> above.</li>
           <li>If your browser warns about downloading an <code>.apk</code> file, tap <strong>Download anyway</strong>, then tap <strong>Open</strong> once finished.</li>
@@ -106,22 +103,27 @@
 
     <section class="section" aria-labelledby="features-heading">
       <div class="section-head">
-        <h2 id="features-heading">What's inside</h2>
+        <h2 id="features-heading"><span class="sec-num">03 /</span> What's inside</h2>
+        <span class="sec-meta">4 modules</span>
       </div>
       <div class="features">
-        <div class="card feat">
+        <div class="feat">
+          <span class="cell-idx">01</span>
           <h3>Schedule &amp; Calendar sync</h3>
           <p>Syncs lessons into a dedicated calendar on your phone every ~12 hours, merges back-to-back lessons, shortens clunky titles, and notifies you when lessons move or cancel.</p>
         </div>
-        <div class="card feat">
+        <div class="feat">
+          <span class="cell-idx">02</span>
           <h3>Grades</h3>
           <p>View your latest grades and per-subject averages from Eduarte, including test names, dates, and weights &mdash; cached for instant offline viewing.</p>
         </div>
-        <div class="card feat">
+        <div class="feat">
+          <span class="cell-idx">03</span>
           <h3>Attendance &amp; more</h3>
           <p>Track attendance percentages per period and per subject, check study programmes, subjects, classes, and mentor notes, and download school PDF documents directly.</p>
         </div>
-        <div class="card feat">
+        <div class="feat">
+          <span class="cell-idx">04</span>
           <h3>Home screen widget</h3>
           <p>See the rest of today's (or the next school day's) lessons right on your home screen, with the current lesson highlighted and one-tap sync.</p>
         </div>
@@ -130,14 +132,25 @@
 
     <section class="section" aria-labelledby="privacy-heading">
       <div class="section-head">
-        <h2 id="privacy-heading">Privacy &amp; permissions</h2>
+        <h2 id="privacy-heading"><span class="sec-num">04 /</span> Privacy &amp; permissions</h2>
+        <span class="sec-meta">On-device only</span>
       </div>
-      <div class="card">
-        <ul class="plain-list">
-          <li><strong>No server:</strong> Eduarte Sync only talks to the Talnet Eduarte portal, your school's Microsoft login, and GitHub Releases (when you open Settings to check for updates).</li>
-          <li><strong>Calendar permission:</strong> Used only for Eduarte Sync's own dedicated calendar. Your other calendars are never touched.</li>
-          <li><strong>Notifications permission:</strong> Used for schedule changes, sync errors, and showing Microsoft Authenticator numbers when you start a sync.</li>
-        </ul>
+      <div class="privacy-grid">
+        <div class="feat">
+          <span class="cell-idx">01 &middot; NETWORK</span>
+          <h3>No server</h3>
+          <p>Eduarte Sync only talks to the Talnet Eduarte portal, your school's Microsoft login, and GitHub Releases when you open Settings to check for updates.</p>
+        </div>
+        <div class="feat">
+          <span class="cell-idx">02 &middot; CALENDAR</span>
+          <h3>Calendar permission</h3>
+          <p>Used only for Eduarte Sync's own dedicated calendar. Your other calendars are never read or touched.</p>
+        </div>
+        <div class="feat">
+          <span class="cell-idx">03 &middot; ALERTS</span>
+          <h3>Notifications permission</h3>
+          <p>Used for schedule changes, sync errors, and showing Microsoft Authenticator numbers when you start a sync.</p>
+        </div>
       </div>
     </section>
   </main>
