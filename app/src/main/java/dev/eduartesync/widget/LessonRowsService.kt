@@ -9,6 +9,7 @@ import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import dev.eduartesync.Config
 import dev.eduartesync.R
+import dev.eduartesync.settings.AppLocale
 
 /** Hands the widget's list its rows, so a long day scrolls instead of being cut off. */
 class LessonRowsService : RemoteViewsService() {
@@ -37,8 +38,10 @@ private class LessonRows(private val context: Context) : RemoteViewsService.Remo
         val lesson = day.lessons.getOrNull(position) ?: return row
         val now = position == day.nowIndex
 
+        val localized = AppLocale.localize(context)
         row.setTextViewText(R.id.title, lesson.title)
         row.setTextViewText(R.id.detail, lessonDetail(lesson, Config.ZONE))
+        row.setTextViewText(R.id.now_tag, localized.getString(R.string.widget_now))
         row.setInt(R.id.bar, "setColorFilter", lesson.color)
         row.setViewVisibility(R.id.now_tag, if (now) View.VISIBLE else View.GONE)
         row.setInt(R.id.row, "setBackgroundResource", if (now) R.drawable.widget_row_now else 0)

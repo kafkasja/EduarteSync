@@ -1,6 +1,8 @@
 package dev.eduartesync.ui.portal
 
 import android.content.Context
+import dev.eduartesync.R
+import dev.eduartesync.settings.AppLocale
 import dev.eduartesync.source.AgendaFormatException
 import dev.eduartesync.source.SessionExpiredException
 import dev.eduartesync.sync.Notifier
@@ -13,11 +15,12 @@ import java.io.IOException
 data class PortalProblem(val message: String, val details: String, val needsLogin: Boolean) {
     companion object {
         fun from(context: Context, e: Throwable): PortalProblem {
+            val localized = AppLocale.localize(context)
             val message = when (e) {
-                is SessionExpiredException -> Notifier.loginRequiredText(context, e.reason)
-                is IOException -> "Couldn't reach Eduarte. Check your internet connection."
-                is AgendaFormatException -> "Eduarte's page looked different than expected, so it couldn't be read."
-                else -> "Something went wrong while reading Eduarte."
+                is SessionExpiredException -> Notifier.loginRequiredText(localized, e.reason)
+                is IOException -> localized.getString(R.string.portal_problem_network)
+                is AgendaFormatException -> localized.getString(R.string.portal_problem_format)
+                else -> localized.getString(R.string.portal_problem_generic)
             }
             val details = generateSequence(e) { it.cause }.take(3)
                 .joinToString(" / caused by ") { "${it.javaClass.simpleName}: ${it.message}" }

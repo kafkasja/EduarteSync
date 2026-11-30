@@ -1,5 +1,6 @@
 package dev.eduartesync.ui.portal
 
+import android.content.Context
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
@@ -10,17 +11,21 @@ import androidx.annotation.AttrRes
 import androidx.annotation.DrawableRes
 import com.google.android.material.color.MaterialColors
 import dev.eduartesync.R
+import dev.eduartesync.settings.AppLocale
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.google.android.material.R as MaterialR
 
-/** "5 Nov 2026", like the dates on the Cijfers tab but with the year (these lists go back years). */
+/** "5 Nov 2026", like the dates on the Grades tab but with the year (these lists go back years). */
 internal val recordDate: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
+
+internal fun LocalDate.display(context: Context): String =
+    format(DateTimeFormatter.ofPattern("d MMM yyyy", AppLocale.displayLocale(context)))
 
 internal fun LocalDate.display(): String = format(recordDate)
 
-/** A section title, as on the Meer tab. */
+/** A section title, as on the More tab. */
 internal fun sectionHeader(inflater: LayoutInflater, parent: ViewGroup, title: String): TextView =
     (inflater.inflate(R.layout.item_section_header, parent, false) as TextView).also { it.text = title }
 

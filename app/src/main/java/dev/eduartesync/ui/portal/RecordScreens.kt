@@ -27,12 +27,12 @@ import dev.eduartesync.records.Records
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-/** Dossier: notes the school keeps about you, e.g. progress talks, newest first. */
+/** Mentor notes / dossier: notes the school keeps about you, e.g. progress talks, newest first. */
 class DossierActivity : PortalListActivity<List<DossierEntry>>() {
-    override val screenTitle = "Dossier"
+    override val screenTitleRes = R.string.dossier_title
     override val record = Records.DOSSIER
-    override val emptyTitle = "Nothing in your dossier"
-    override val emptyMessage = "Notes from talks with your mentor show up here."
+    override val emptyTitleRes = R.string.dossier_empty_title
+    override val emptyMessageRes = R.string.dossier_empty_message
     override val emptyIcon = R.drawable.ic_assignment
 
     override suspend fun fetch() = StudyRecordsSource(this).fetchDossier()
@@ -44,19 +44,23 @@ class DossierActivity : PortalListActivity<List<DossierEntry>>() {
             recordRow(
                 layoutInflater, content,
                 title = entry.subject,
-                summary = listOfNotNull(entry.category, entry.date?.display(), entry.author?.let { "by $it" }).joinToString(" · "),
+                summary = listOfNotNull(
+                    entry.category,
+                    entry.date?.display(this),
+                    entry.author?.let { getString(R.string.dossier_by, it) },
+                ).joinToString(" · "),
             )
         }
         content.addView(cardOf(layoutInflater, content, rows))
     }
 }
 
-/** Documenten: letters and forms from school (PDFs); tapping one opens it in the phone's viewer. */
+/** Documents: letters and forms from school (PDFs); tapping one opens it in the phone's viewer. */
 class DocumentsActivity : PortalListActivity<List<PortalDocument>>() {
-    override val screenTitle = "Documents"
+    override val screenTitleRes = R.string.documents_title
     override val record = Records.DOCUMENTS
-    override val emptyTitle = "No documents"
-    override val emptyMessage = "Letters and forms from school show up here."
+    override val emptyTitleRes = R.string.documents_empty_title
+    override val emptyMessageRes = R.string.documents_empty_message
     override val emptyIcon = R.drawable.ic_description
 
     /** A document is being downloaded; a second tap waits for it. */
@@ -71,12 +75,12 @@ class DocumentsActivity : PortalListActivity<List<PortalDocument>>() {
             recordRow(
                 layoutInflater, content,
                 title = document.name,
-                summary = listOfNotNull(document.type.ifEmpty { null }, document.date?.display()).joinToString(" · "),
+                summary = listOfNotNull(document.type.ifEmpty { null }, document.date?.display(this)).joinToString(" · "),
                 trailingIcon = R.drawable.ic_open_in_new,
             ) { open(document) }
         }
         content.addView(cardOf(layoutInflater, content, rows))
-        content.addView(footnote(layoutInflater, content, "Opened with your Eduarte login, in your PDF app."))
+        content.addView(footnote(layoutInflater, content, getString(R.string.documents_footnote)))
     }
 
     /**
@@ -87,13 +91,13 @@ class DocumentsActivity : PortalListActivity<List<PortalDocument>>() {
         if (opening) return
         opening = true
         val root = findViewById<View>(R.id.root)
-        val progress = Snackbar.make(root, "Opening ${document.name}…", Snackbar.LENGTH_INDEFINITE).also { it.show() }
+        val progress = Snackbar.make(root, getString(R.string.documents_opening, document.name), Snackbar.LENGTH_INDEFINITE).also { it.show() }
         lifecycleScope.launch {
             try {
                 val url = StudyRecordsSource(this@DocumentsActivity).freshDocumentUrl(document)
                 if (url == null) {
                     progress.dismiss()
-                    Snackbar.make(root, "This document isn't on Eduarte anymore.", Snackbar.LENGTH_LONG).show()
+                    Snackbar.make(root, R.string.documents_missing, Snackbar.LENGTH_LONG).show()
                     return@launch
                 }
                 val download = DocumentDownloader.download(this@DocumentsActivity, url, document.name)
@@ -103,7 +107,7 @@ class DocumentsActivity : PortalListActivity<List<PortalDocument>>() {
                 throw e
             } catch (e: Exception) {
                 progress.dismiss()
-                showProblem(PortalProblem.from(this@DocumentsActivity, e), "Couldn't open the document.")
+                showProblem(PortalProblem.from(this@DocumentsActivity, e), getString(R.string.documents_open_error))
             } finally {
                 opening = false
             }
@@ -118,17 +122,17 @@ class DocumentsActivity : PortalListActivity<List<PortalDocument>>() {
         try {
             startActivity(intent)
         } catch (e: ActivityNotFoundException) {
-            Snackbar.make(findViewById(R.id.root), "No app found to open this document.", Snackbar.LENGTH_LONG).show()
+            Snackbar.make(findViewById(R.id.root), R.string.documents_no_viewer, Snackbar.LENGTH_LONG).show()
         }
     }
 }
 
-/** Vakken: the subjects of your current programme, with their codes. */
+/** Subjects: the subjects of your current programme, with their codes. */
 class CoursesActivity : PortalListActivity<List<PortalSubject>>() {
-    override val screenTitle = "Vakken"
+    override val screenTitleRes = R.string.courses_title
     override val record = Records.SUBJECTS
-    override val emptyTitle = "No subjects"
-    override val emptyMessage = "Eduarte lists no active subjects for you."
+    override val emptyTitleRes = R.string.courses_empty_title
+    override val emptyMessageRes = R.string.courses_empty_message
     override val emptyIcon = R.drawable.ic_book
 
     override suspend fun fetch() = StudyRecordsSource(this).fetchSubjects()
@@ -138,9 +142,10 @@ class CoursesActivity : PortalListActivity<List<PortalSubject>>() {
     override fun render(content: LinearLayout, value: List<PortalSubject>) {
         val rows = value.map { subject ->
             val dates = when {
-                subject.startDate != null && subject.endDate != null -> "${subject.startDate.display()} – ${subject.endDate.display()}"
-                subject.startDate != null -> "Since ${subject.startDate.display()}"
-                subject.endDate != null -> "Until ${subject.endDate.display()}"
+                subject.startDate != null && subject.endDate != null ->
+                    "${subject.startDate.display(this)} – ${subject.endDate.display(this)}"
+                subject.startDate != null -> getString(R.string.courses_since, subject.startDate.display(this))
+                subject.endDate != null -> getString(R.string.courses_until, subject.endDate.display(this))
                 else -> null
             }
             recordRow(
@@ -153,12 +158,12 @@ class CoursesActivity : PortalListActivity<List<PortalSubject>>() {
     }
 }
 
-/** Groepen: your classes and groups; tap one to see who is in it. */
+/** Classes & groups; tap one to see who is in it. */
 class GroupsActivity : PortalListActivity<List<PortalGroup>>() {
-    override val screenTitle = "Groepen"
+    override val screenTitleRes = R.string.groups_title
     override val record = Records.GROUPS
-    override val emptyTitle = "No groups"
-    override val emptyMessage = "Eduarte lists no groups for you."
+    override val emptyTitleRes = R.string.groups_empty_title
+    override val emptyMessageRes = R.string.groups_empty_message
     override val emptyIcon = R.drawable.ic_group
 
     private val expanded = mutableSetOf<String>()
@@ -181,18 +186,24 @@ class GroupsActivity : PortalListActivity<List<PortalGroup>>() {
         value.forEachIndexed { i, group ->
             val open = group.name in expanded
             val size = group.size ?: group.members.size
+            val sizeText = if (size == 1) {
+                getString(R.string.groups_student_one)
+            } else {
+                getString(R.string.groups_student_many, size)
+            }
+            val stateDesc = getString(if (open) R.string.common_expanded else R.string.common_collapsed)
             val rows = mutableListOf(
                 recordRow(
                     layoutInflater, content,
                     title = group.name,
-                    summary = if (size == 1) "1 student" else "$size students",
+                    summary = sizeText,
                     trailingIcon = R.drawable.ic_expand_more,
                 ) {
                     if (open) expanded -= group.name else expanded += group.name
                     show()
                 }.also { row ->
                     row.findViewById<View>(R.id.trailing).rotation = if (open) 180f else 0f
-                    row.contentDescription = "${group.name}, $size students, " + if (open) "expanded" else "collapsed"
+                    row.contentDescription = "${group.name}, $sizeText, $stateDesc"
                 },
             )
             if (open && group.members.isNotEmpty()) rows += memberList(content, group.members)
@@ -220,12 +231,12 @@ class GroupsActivity : PortalListActivity<List<PortalGroup>>() {
     }
 }
 
-/** Studie: your programmes (opleidingen) and, when Eduarte shows them, your study points. */
+/** Study: your programmes and, when Eduarte shows them, your study points. */
 class StudyActivity : PortalListActivity<StudyInfo>() {
-    override val screenTitle = "Studie"
+    override val screenTitleRes = R.string.study_title
     override val record = Records.STUDY
-    override val emptyTitle = "No programmes"
-    override val emptyMessage = "Eduarte lists no programmes for you."
+    override val emptyTitleRes = R.string.study_empty_title
+    override val emptyMessageRes = R.string.study_empty_message
 
     override suspend fun fetch() = StudySource(this).fetch()
 
@@ -234,13 +245,16 @@ class StudyActivity : PortalListActivity<StudyInfo>() {
     override fun render(content: LinearLayout, value: StudyInfo) {
         if (value.programmes.isNotEmpty()) {
             // Right under the top bar, which already leaves room above it.
-            content.addView(sectionHeader(layoutInflater, content, "Programmes").apply { setPadding(paddingLeft, 0, paddingRight, paddingBottom) })
+            content.addView(
+                sectionHeader(layoutInflater, content, getString(R.string.study_section_programmes))
+                    .apply { setPadding(paddingLeft, 0, paddingRight, paddingBottom) }
+            )
             content.addView(cardOf(layoutInflater, content, value.programmes.map { programmeRow(content, it) }))
         }
         val progress = value.progress?.takeIf { it.hasPoints() } ?: return
         val charts = progress.charts.filter { it.achieved != null || it.provisional != null || it.notAchieved != null }
         if (charts.isNotEmpty() || progress.rows.isNotEmpty()) {
-            content.addView(sectionHeader(layoutInflater, content, "Study points"))
+            content.addView(sectionHeader(layoutInflater, content, getString(R.string.study_section_points)))
         }
         if (charts.isNotEmpty()) {
             content.addView(cardOf(layoutInflater, content, charts.map { chart ->
@@ -248,9 +262,9 @@ class StudyActivity : PortalListActivity<StudyInfo>() {
                     layoutInflater, content,
                     title = chart.title,
                     summary = listOfNotNull(
-                        chart.achieved?.let { "${points(it)} achieved" },
-                        chart.provisional?.let { "${points(it)} provisional" },
-                        chart.notAchieved?.let { "${points(it)} not achieved" },
+                        chart.achieved?.let { getString(R.string.study_points_achieved, points(it)) },
+                        chart.provisional?.let { getString(R.string.study_points_provisional, points(it)) },
+                        chart.notAchieved?.let { getString(R.string.study_points_not_achieved, points(it)) },
                     ).joinToString(" · "),
                 )
             }))
@@ -259,7 +273,7 @@ class StudyActivity : PortalListActivity<StudyInfo>() {
         if (rows.isNotEmpty()) {
             if (charts.isNotEmpty()) content.addView(View(this).apply { minimumHeight = 8.dpToPx() })
             content.addView(cardOf(layoutInflater, content, rows.map { row ->
-                val value = when {
+                val valueText = when {
                     row.achievedPoints != null && row.totalPoints != null -> "${points(row.achievedPoints)} / ${points(row.totalPoints)}"
                     row.achievedPoints != null -> points(row.achievedPoints)
                     else -> null
@@ -268,28 +282,28 @@ class StudyActivity : PortalListActivity<StudyInfo>() {
                     layoutInflater, content,
                     title = row.subject,
                     summary = listOfNotNull(
-                        row.result?.let { "Result $it" },
-                        row.provisionalPoints?.takeIf { it > 0 }?.let { "${points(it)} provisional" },
+                        row.result?.let { getString(R.string.study_result, it) },
+                        row.provisionalPoints?.takeIf { it > 0 }?.let { getString(R.string.study_points_provisional, points(it)) },
                     ).joinToString(" · ").ifEmpty { null },
-                    value = value,
+                    value = valueText,
                     tone = Tone.ACCENT,
                 )
             }))
-            content.addView(footnote(layoutInflater, content, "Study points (SP): achieved / total."))
+            content.addView(footnote(layoutInflater, content, getString(R.string.study_points_footnote)))
         }
     }
 
     private fun programmeRow(parent: ViewGroup, p: Programme): View {
         val dates = when {
-            p.startDate != null && p.endDate != null -> "${p.startDate.display()} – ${p.endDate.display()}"
-            p.startDate != null -> "Since ${p.startDate.display()}"
+            p.startDate != null && p.endDate != null -> "${p.startDate.display(this)} – ${p.endDate.display(this)}"
+            p.startDate != null -> getString(R.string.courses_since, p.startDate.display(this))
             else -> null
         }
         val lines = listOfNotNull(
-            listOfNotNull(p.level?.let { "Niveau $it" }, p.pathway, p.studyMode).joinToString(" · ").ifEmpty { null },
+            listOfNotNull(p.level?.let { getString(R.string.study_level, it) }, p.pathway, p.studyMode).joinToString(" · ").ifEmpty { null },
             dates,
             p.location,
-            p.code?.let { "Crebo $it" },
+            p.code?.let { getString(R.string.study_crebo, it) },
         ) + p.other
         val active = p.status?.lowercase()?.startsWith("actief") == true
         return recordRow(

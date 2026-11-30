@@ -111,20 +111,20 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="8dp"
-                            android:text="Log in"
+                            android:text="@string/common_log_in"
                             android:visibility="gone" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/syncNow"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Sync now" />
+                            android:text="@string/common_sync_now" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Calendar -->
-            <TextView style="@style/SectionHeader" android:text="Calendar" />
+            <TextView style="@style/SectionHeader" android:text="@string/settings_section_calendar" />
             <com.google.android.material.card.MaterialCardView style="@style/Card">
 
                 <LinearLayout
@@ -134,7 +134,7 @@
 
                     <LinearLayout android:id="@+id/rangeRow" style="@style/Row">
                         <LinearLayout style="@style/RowText">
-                            <TextView style="@style/RowTitle" android:text="How far ahead" />
+                            <TextView style="@style/RowTitle" android:text="@string/settings_range_title" />
                             <TextView android:id="@+id/rangeValue" style="@style/RowValue" />
                         </LinearLayout>
                         <ImageView style="@style/RowChevron" />
@@ -144,28 +144,28 @@
 
                     <LinearLayout android:id="@+id/shortNamesRow" style="@style/Row">
                         <LinearLayout style="@style/RowText">
-                            <TextView style="@style/RowTitle" android:text="Short lesson names" />
+                            <TextView style="@style/RowTitle" android:text="@string/settings_short_names_title" />
                             <TextView
                                 style="@style/RowSummary"
-                                android:text="Testing-Advanced becomes Testing, so the room still fits on lock screens." />
+                                android:text="@string/settings_short_names_summary" />
                         </LinearLayout>
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/shortNames"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="12dp"
-                            android:contentDescription="Short lesson names" />
+                            android:contentDescription="@string/settings_short_names_title" />
                     </LinearLayout>
 
                     <com.google.android.material.divider.MaterialDivider style="@style/RowDivider" />
 
                     <LinearLayout android:id="@+id/roomRow" style="@style/Row">
                         <LinearLayout style="@style/RowText">
-                            <TextView style="@style/RowTitle" android:text="Room in the event name" />
+                            <TextView style="@style/RowTitle" android:text="@string/settings_room_title" />
                             <TextView android:id="@+id/roomValue" style="@style/RowValue" />
                             <TextView
                                 style="@style/RowSummary"
-                                android:text="Shows the room on lock screens that only show the name." />
+                                android:text="@string/settings_room_summary" />
                         </LinearLayout>
                         <ImageView style="@style/RowChevron" />
                     </LinearLayout>
@@ -174,10 +174,10 @@
 
                     <LinearLayout android:id="@+id/subjects" style="@style/Row">
                         <LinearLayout style="@style/RowText">
-                            <TextView style="@style/RowTitle" android:text="Subjects (beta)" />
+                            <TextView style="@style/RowTitle" android:text="@string/settings_subjects_title" />
                             <TextView
                                 style="@style/RowSummary"
-                                android:text="Your own name, emoji and color" />
+                                android:text="@string/settings_subjects_summary" />
                         </LinearLayout>
                         <ImageView style="@style/RowChevron" />
                     </LinearLayout>
@@ -187,15 +187,15 @@
                     <Button
                         android:id="@+id/clearCalendar"
                         style="@style/DangerRow"
-                        android:text="Clear calendar" />
+                        android:text="@string/settings_clear_calendar" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
             <TextView
                 style="@style/Footnote"
-                android:text="Lessons go into a separate &quot;Eduarte rooster&quot; calendar." />
+                android:text="@string/settings_calendar_footnote" />
 
             <!-- Background sync and notifications -->
-            <TextView style="@style/SectionHeader" android:text="Background sync &amp; notifications" />
+            <TextView style="@style/SectionHeader" android:text="@string/settings_section_sync" />
             <com.google.android.material.card.MaterialCardView style="@style/Card">
 
                 <LinearLayout
@@ -205,28 +205,28 @@
 
                     <LinearLayout android:id="@+id/autoSyncRow" style="@style/Row">
                         <LinearLayout style="@style/RowText">
-                            <TextView style="@style/RowTitle" android:text="Sync automatically" />
+                            <TextView style="@style/RowTitle" android:text="@string/settings_auto_sync_title" />
                             <TextView
                                 style="@style/RowSummary"
-                                android:text="About every 12 hours." />
+                                android:text="@string/settings_auto_sync_summary" />
                         </LinearLayout>
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/autoSync"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="12dp"
-                            android:contentDescription="Sync automatically" />
+                            android:contentDescription="@string/settings_auto_sync_title" />
                     </LinearLayout>
 
                     <com.google.android.material.divider.MaterialDivider style="@style/RowDivider" />
 
                     <LinearLayout android:id="@+id/notificationSettings" style="@style/Row">
                         <LinearLayout style="@style/RowText">
-                            <TextView style="@style/RowTitle" android:text="Schedule change notifications" />
+                            <TextView style="@style/RowTitle" android:text="@string/settings_notifications_title" />
                             <TextView android:id="@+id/notificationStatus" style="@style/RowValue" />
                             <TextView
                                 style="@style/RowSummary"
-                                android:text="Set in Android settings" />
+                                android:text="@string/settings_notifications_summary" />
                         </LinearLayout>
                         <ImageView style="@style/RowChevron" />
                     </LinearLayout>
@@ -234,7 +234,7 @@
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Account -->
-            <TextView style="@style/SectionHeader" android:text="Account" />
+            <TextView style="@style/SectionHeader" android:text="@string/settings_section_account" />
             <com.google.android.material.card.MaterialCardView style="@style/Card">
 
                 <LinearLayout
@@ -244,27 +244,27 @@
 
                     <LinearLayout android:id="@+id/saveLoginRow" style="@style/Row">
                         <LinearLayout style="@style/RowText">
-                            <TextView style="@style/RowTitle" android:text="Fill in my email and password" />
+                            <TextView style="@style/RowTitle" android:text="@string/settings_save_login_title" />
                             <TextView
                                 style="@style/RowSummary"
-                                android:text="Saved encrypted at your next login; off deletes them." />
+                                android:text="@string/settings_save_login_summary" />
                         </LinearLayout>
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/saveLogin"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="12dp"
-                            android:contentDescription="Fill in my email and password" />
+                            android:contentDescription="@string/settings_save_login_title" />
                     </LinearLayout>
 
                     <com.google.android.material.divider.MaterialDivider style="@style/RowDivider" />
 
                     <LinearLayout android:id="@+id/loginLog" style="@style/Row">
                         <LinearLayout style="@style/RowText">
-                            <TextView style="@style/RowTitle" android:text="Login log" />
+                            <TextView style="@style/RowTitle" android:text="@string/more_login_log" />
                             <TextView
                                 style="@style/RowSummary"
-                                android:text="Why the login expires. No passwords or codes." />
+                                android:text="@string/settings_login_log_summary" />
                         </LinearLayout>
                         <ImageView style="@style/RowChevron" />
                     </LinearLayout>
@@ -274,12 +274,31 @@
                     <Button
                         android:id="@+id/logOut"
                         style="@style/DangerRow"
-                        android:text="Log out / switch account" />
+                        android:text="@string/settings_log_out" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- App -->
+            <TextView style="@style/SectionHeader" android:text="@string/settings_section_app" />
+            <com.google.android.material.card.MaterialCardView style="@style/Card">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout android:id="@+id/languageRow" style="@style/Row">
+                        <LinearLayout style="@style/RowText">
+                            <TextView style="@style/RowTitle" android:text="@string/settings_language_title" />
+                            <TextView android:id="@+id/languageValue" style="@style/RowValue" />
+                        </LinearLayout>
+                        <ImageView style="@style/RowChevron" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- About -->
-            <TextView style="@style/SectionHeader" android:text="About" />
+            <TextView style="@style/SectionHeader" android:text="@string/settings_section_about" />
             <com.google.android.material.card.MaterialCardView style="@style/Card">
 
                 <LinearLayout
@@ -293,7 +312,7 @@
                         android:clickable="false"
                         android:focusable="false">
                         <LinearLayout style="@style/RowText">
-                            <TextView style="@style/RowTitle" android:text="Version" />
+                            <TextView style="@style/RowTitle" android:text="@string/settings_version_title" />
                             <TextView android:id="@+id/version" style="@style/RowSummary" />
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/downloadUpdate"
@@ -315,10 +334,10 @@
                         style="@style/Row"
                         android:visibility="gone">
                         <LinearLayout style="@style/RowText">
-                            <TextView style="@style/RowTitle" android:text="All versions" />
+                            <TextView style="@style/RowTitle" android:text="@string/settings_all_versions_title" />
                             <TextView
                                 style="@style/RowSummary"
-                                android:text="Also older releases" />
+                                android:text="@string/settings_all_versions_summary" />
                         </LinearLayout>
                         <ImageView style="@style/RowChevron" />
                     </LinearLayout>
@@ -326,7 +345,7 @@
             </com.google.android.material.card.MaterialCardView>
             <TextView
                 style="@style/Footnote"
-                android:text="Install over this version to keep your login; uninstall first for an older one." />
+                android:text="@string/settings_about_footnote" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

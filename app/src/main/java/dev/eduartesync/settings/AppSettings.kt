@@ -1,16 +1,18 @@
 package dev.eduartesync.settings
 
 import android.content.Context
+import androidx.annotation.StringRes
+import dev.eduartesync.R
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 
 /** How far ahead a sync goes. Saved by [key], so options can be added or reordered later. */
-enum class SyncRange(val key: String, val label: String) {
-    TODAY("today", "Today only"),
-    THIS_WEEK("this_week", "Rest of this week"),
-    NEXT_WEEK("next_week", "Through next week"),
-    MAX("max", "As far as possible (8 weeks)");
+enum class SyncRange(val key: String, val label: String, @StringRes val labelRes: Int) {
+    TODAY("today", "Today only", R.string.settings_range_today),
+    THIS_WEEK("this_week", "Rest of this week", R.string.settings_range_this_week),
+    NEXT_WEEK("next_week", "Through next week", R.string.settings_range_next_week),
+    MAX("max", "As far as possible (8 weeks)", R.string.settings_range_max);
 
     fun lastDay(today: LocalDate): LocalDate = when (this) {
         TODAY -> today
@@ -29,14 +31,25 @@ enum class SyncRange(val key: String, val label: String) {
  * Whether the room goes into the event title. Lock screens and widgets (like Samsung's) often
  * show only the title and time of an event, not its location. Saved by [key], like [SyncRange].
  */
-enum class RoomInTitle(val key: String, val label: String) {
-    OFF("off", "Don't add the room"),
-    AFTER("after", "After the name: PDO · B1.12"),
-    BEFORE("before", "Before the name: B1.12 · PDO");
+enum class RoomInTitle(val key: String, val label: String, @StringRes val labelRes: Int) {
+    OFF("off", "Don't add the room", R.string.settings_room_off),
+    AFTER("after", "After the name: PDO · B1.12", R.string.settings_room_after),
+    BEFORE("before", "Before the name: B1.12 · PDO", R.string.settings_room_before);
 
     companion object {
         val DEFAULT = OFF
         fun fromKey(key: String?) = entries.firstOrNull { it.key == key } ?: DEFAULT
+    }
+}
+
+/** Language-independent outcome of the last sync attempt. */
+enum class SyncOutcome(val key: String) {
+    OK("ok"),
+    LOGIN_NEEDED("login_needed"),
+    FAILED("failed");
+
+    companion object {
+        fun fromKey(key: String?) = entries.firstOrNull { it.key == key }
     }
 }
 
@@ -61,6 +74,10 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean(KEY_SHORT_NAMES, true)
         set(value) = prefs.edit().putBoolean(KEY_SHORT_NAMES, value).apply()
 
+    var language: AppLanguage
+        get() = AppLanguage.fromTag(prefs.getString(KEY_LANGUAGE, null))
+        set(value) = prefs.edit().putString(KEY_LANGUAGE, value.tag).apply()
+
     /** Epoch millis of the last finished sync, 0 if never. */
     var lastSyncAt: Long
         get() = prefs.getLong(KEY_LAST_SYNC_AT, 0)
@@ -69,6 +86,10 @@ class AppSettings(context: Context) {
     var lastSyncResult: String?
         get() = prefs.getString(KEY_LAST_SYNC_RESULT, null)
         set(value) = prefs.edit().putString(KEY_LAST_SYNC_RESULT, value).apply()
+
+    var lastSyncOutcome: SyncOutcome?
+        get() = SyncOutcome.fromKey(prefs.getString(KEY_LAST_SYNC_OUTCOME, null))
+        set(value) = prefs.edit().putString(KEY_LAST_SYNC_OUTCOME, value?.key).apply()
 
     /**
      * Last day covered by the previous successful sync. Lessons after it are new to the
@@ -90,8 +111,10 @@ class AppSettings(context: Context) {
         const val KEY_RANGE = "range"
         const val KEY_ROOM_IN_TITLE = "room_in_title"
         const val KEY_SHORT_NAMES = "short_names"
+        const val KEY_LANGUAGE = "language"
         const val KEY_LAST_SYNC_AT = "last_sync_at"
         const val KEY_LAST_SYNC_RESULT = "last_sync_result"
+        const val KEY_LAST_SYNC_OUTCOME = "last_sync_outcome"
         const val KEY_SYNCED_UNTIL = "synced_until"
     }
 }

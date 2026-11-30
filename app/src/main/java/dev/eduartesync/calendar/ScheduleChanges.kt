@@ -1,5 +1,8 @@
 package dev.eduartesync.calendar
 
+import android.content.Context
+import dev.eduartesync.R
+import dev.eduartesync.settings.AppLocale
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -13,6 +16,30 @@ data class ScheduleChange(val kind: Kind, val text: String) {
 private val DAY = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH)
 private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
 
+/** Strings used when describing schedule changes (defaults to English for pure-JVM unit tests). */
+data class ChangeLabels(
+    val dayFormat: DateTimeFormatter = DAY,
+    val isCancelled: (String) -> String = { "$it is cancelled" },
+    val noLongerCancelled: (String) -> String = { "$it is no longer cancelled" },
+    val roomChanged: (String, String, String) -> String = { where, oldRoom, newRoom -> "$where: room $oldRoom → $newRoom" },
+    val roomNone: String = "none",
+) {
+    companion object {
+        fun from(context: Context): ChangeLabels {
+            val localized = AppLocale.localize(context)
+            return ChangeLabels(
+                dayFormat = DateTimeFormatter.ofPattern("EEE d MMM", AppLocale.displayLocale(localized)),
+                isCancelled = { localized.getString(R.string.changes_is_cancelled, it) },
+                noLongerCancelled = { localized.getString(R.string.changes_no_longer_cancelled, it) },
+                roomChanged = { where, oldRoom, newRoom ->
+                    localized.getString(R.string.changes_room_changed, where, oldRoom, newRoom)
+                },
+                roomNone = localized.getString(R.string.changes_room_none),
+            )
+        }
+    }
+}
+
 /**
  * Turns a [SyncPlan] into readable changes. Calendar housekeeping is left out: duplicates
  * being removed, events edited on the phone being restored, and color-only or style-only
@@ -24,6 +51,7 @@ fun describeChanges(
     plan: SyncPlan,
     zone: ZoneId,
     window: LongRange = Long.MIN_VALUE..Long.MAX_VALUE,
+    labels: ChangeLabels = ChangeLabels(),
 ): List<ScheduleChange> {
     val byRow = existing.associateBy { it.rowId }
     val deleted = plan.deletes.mapNotNull { byRow[it] }
@@ -41,7 +69,7 @@ fun describeChanges(
         .filter { it.startMillis in window }
 
     val changes = mutableListOf<ScheduleChange>()
-    fun day(f: EventFields) = DAY.format(Instant.ofEpochMilli(f.startMillis).atZone(zone))
+    fun day(f: EventFields) = labels.dayFormat.format(Instant.ofEpochMilli(f.startMillis).atZone(zone))
     fun time(millis: Long) = TIME.format(Instant.ofEpochMilli(millis).atZone(zone))
     fun span(f: EventFields) = "${time(f.startMillis)}-${time(f.endMillis)}"
     // The title without the room the "room in title" setting may have added; the room is shown separately.
@@ -75,11 +103,14 @@ fun describeChanges(
         val where = "${subject(new)} ${day(new)} ${time(new.startMillis)}"
         changes += when {
             new.title.startsWith(CANCELLED_PREFIX) && !old.title.startsWith(CANCELLED_PREFIX) ->
-                ScheduleChange(ScheduleChange.Kind.CANCELLED, "$where is cancelled")
+                ScheduleChange(ScheduleChange.Kind.CANCELLED, labels.isCancelled(where))
             old.title.startsWith(CANCELLED_PREFIX) && !new.title.startsWith(CANCELLED_PREFIX) ->
-                ScheduleChange(ScheduleChange.Kind.CHANGED, "$where is no longer cancelled")
+                ScheduleChange(ScheduleChange.Kind.CHANGED, labels.noLongerCancelled(where))
             old.location != new.location ->
-                ScheduleChange(ScheduleChange.Kind.CHANGED, "$where: room ${old.location.ifEmpty { "none" }} → ${new.location.ifEmpty { "none" }}")
+                ScheduleChange(
+                    ScheduleChange.Kind.CHANGED,
+                    labels.roomChanged(where, old.location.ifEmpty { labels.roomNone }, new.location.ifEmpty { labels.roomNone }),
+                )
             old.startMillis != new.startMillis || old.endMillis != new.endMillis ->
                 ScheduleChange(ScheduleChange.Kind.MOVED, "${subject(new)} ${day(new)}: ${span(old)} → ${span(new)}")
             else -> continue
@@ -98,6 +129,26 @@ fun summarize(changes: List<ScheduleChange>): String {
         .mapNotNull { kind ->
             val n = changes.count { it.kind == kind }
             if (n == 0) null else "$n ${kind.name.lowercase()}"
+        }
+        .joinToString(", ")
+}
+
+fun summarize(context: Context, changes: List<ScheduleChange>): String {
+    val localized = AppLocale.localize(context)
+    if (changes.isEmpty()) return localized.getString(R.string.changes_none)
+    return ScheduleChange.Kind.entries
+        .mapNotNull { kind ->
+            val n = changes.count { it.kind == kind }
+            if (n == 0) null else localized.getString(
+                when (kind) {
+                    ScheduleChange.Kind.ADDED -> R.string.changes_added
+                    ScheduleChange.Kind.REMOVED -> R.string.changes_removed
+                    ScheduleChange.Kind.MOVED -> R.string.changes_moved
+                    ScheduleChange.Kind.CANCELLED -> R.string.changes_cancelled
+                    ScheduleChange.Kind.CHANGED -> R.string.changes_changed
+                },
+                n,
+            )
         }
         .joinToString(", ")
 }

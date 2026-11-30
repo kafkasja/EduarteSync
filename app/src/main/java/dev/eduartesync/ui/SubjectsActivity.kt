@@ -37,7 +37,7 @@ class SubjectsActivity : AppCompatActivity() {
         prepareScreen()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_subjects)
-        setUpScreen("Subjects")
+        setUpScreen(getString(R.string.subjects_title))
         store = SubjectStore(this)
         list = findViewById(R.id.subjectList)
     }
@@ -59,7 +59,7 @@ class SubjectsActivity : AppCompatActivity() {
             showSwatch(row.findViewById(R.id.swatch), subject)
             row.findViewById<TextView>(R.id.title).text = displayTitle(subject)
             row.findViewById<TextView>(R.id.original).apply {
-                text = "Eduarte: ${subject.name}"
+                text = getString(R.string.subjects_eduarte_name, subject.name)
                 visibility = if (isCustomized(subject)) View.VISIBLE else View.GONE
             }
             row.setOnClickListener { edit(subject) }
@@ -71,10 +71,10 @@ class SubjectsActivity : AppCompatActivity() {
         val view = layoutInflater.inflate(R.layout.dialog_subject, null)
         val swatch = view.findViewById<TextView>(R.id.swatch)
         val preview = view.findViewById<TextView>(R.id.preview)
-        view.findViewById<TextView>(R.id.original).text = "Eduarte: ${subject.name}"
+        view.findViewById<TextView>(R.id.original).text = getString(R.string.subjects_eduarte_name, subject.name)
         view.findViewById<TextInputLayout>(R.id.nameLayout).apply {
             placeholderText = subject.name
-            helperText = "Leave empty to keep \"${subject.name}\""
+            helperText = getString(R.string.subjects_name_helper, subject.name)
         }
         val name = view.findViewById<EditText>(R.id.name).apply { setText(subject.displayName.orEmpty()) }
         val emoji = view.findViewById<EditText>(R.id.emoji).apply { setText(subject.emoji.orEmpty()) }
@@ -96,7 +96,11 @@ class SubjectsActivity : AppCompatActivity() {
             val style = current()
             showSwatch(swatch, style)
             preview.text = displayTitle(style)
-            colorLabel.text = if (color == null) "Color · Default (${colorName(defaultColor)})" else "Color · ${colorName(color!!)}"
+            colorLabel.text = if (color == null) {
+                getString(R.string.subjects_color_default, colorName(defaultColor))
+            } else {
+                getString(R.string.subjects_color_selected, colorName(color!!))
+            }
             choices.forEachIndexed { i, choice ->
                 val selected = choice == color
                 swatches[i].background = swatchDrawable(choice ?: defaultColor, selected, dashed = choice == null)
@@ -117,7 +121,7 @@ class SubjectsActivity : AppCompatActivity() {
                         gravity = Gravity.CENTER
                         setTextColor(Color.WHITE)
                         textSize = 16f
-                        contentDescription = if (choice == null) "Default color" else colorName(choice)
+                        contentDescription = if (choice == null) getString(R.string.subjects_default_color_desc) else colorName(choice)
                         setOnClickListener { color = choice; update() }
                     }
                     swatches += circle
@@ -138,13 +142,13 @@ class SubjectsActivity : AppCompatActivity() {
         update()
 
         val dialog: AlertDialog = MaterialAlertDialogBuilder(this)
-            .setTitle("Edit subject")
+            .setTitle(R.string.subjects_edit_title)
             .setView(view)
-            .setPositiveButton("Save") { _, _ ->
+            .setPositiveButton(R.string.common_save) { _, _ ->
                 store.save(current())
                 applyChanges()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(R.string.common_cancel, null)
             .create()
 
         view.findViewById<View>(R.id.reset).setOnClickListener {
@@ -201,7 +205,7 @@ class SubjectsActivity : AppCompatActivity() {
 
     private fun colorName(color: Int): String {
         val i = SubjectColors.palette.indexOf(color)
-        return COLOR_NAMES.getOrNull(i) ?: "Custom"
+        return getString(COLOR_NAMES.getOrElse(i) { R.string.color_custom })
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
@@ -211,8 +215,9 @@ class SubjectsActivity : AppCompatActivity() {
 
         /** Same order as [SubjectColors.palette]. */
         val COLOR_NAMES = listOf(
-            "Blue", "Green", "Red", "Orange", "Purple", "Cyan",
-            "Pink", "Brown", "Indigo", "Light green", "Deep orange", "Blue grey",
+            R.string.color_blue, R.string.color_green, R.string.color_red, R.string.color_orange,
+            R.string.color_purple, R.string.color_cyan, R.string.color_pink, R.string.color_brown,
+            R.string.color_indigo, R.string.color_light_green, R.string.color_deep_orange, R.string.color_blue_grey,
         )
     }
 }

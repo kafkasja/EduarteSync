@@ -1,7 +1,5 @@
 package dev.eduartesync.ui.portal
 
-import dev.eduartesync.portal.PerSubjectPresence
-import dev.eduartesync.ui.LoadingLine
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
@@ -29,6 +27,7 @@ import dev.eduartesync.Config
 import dev.eduartesync.R
 import dev.eduartesync.auth.LoginActivity
 import dev.eduartesync.portal.AttendanceEntry
+import dev.eduartesync.portal.PerSubjectPresence
 import dev.eduartesync.portal.PresencePeriod
 import dev.eduartesync.presence.LessonStatus
 import dev.eduartesync.presence.PresenceLevel
@@ -42,21 +41,20 @@ import dev.eduartesync.presence.lessonsByDay
 import dev.eduartesync.presence.lowestFirst
 import dev.eduartesync.presence.presenceLevel
 import dev.eduartesync.presence.presenceNumbers
+import dev.eduartesync.settings.AppLocale
+import dev.eduartesync.ui.LoadingLine
 import dev.eduartesync.ui.prepareScreen
 import dev.eduartesync.ui.setUpScreen
 import dev.eduartesync.ui.showUpdated
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import com.google.android.material.R as MaterialR
 
 /**
- * Presentie: how much you were there, as the portal's Presentie pages show it. A ring with the
- * present percentage for the chosen period, the excused and unexcused absence, every subject
- * from lowest percentage up, and the recent lessons one by one.
- *
- * Shows what was read last time right away; see [PresenceViewModel] for what is read when.
+ * Attendance: how much you were there, as the portal's attendance pages show it. A ring with the
+ * present percentage for the chosen period, excused and unexcused absence, every subject
+ * from lowest percentage up, and recent lessons one by one.
  */
 class PresenceActivity : AppCompatActivity() {
     private val model: PresenceViewModel by viewModels()
@@ -72,7 +70,7 @@ class PresenceActivity : AppCompatActivity() {
         prepareScreen()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_portal_list)
-        setUpScreen(TITLE)
+        setUpScreen(getString(R.string.presence_title))
         store = PresenceStore(this)
         content = findViewById(R.id.content)
         allDays = savedInstanceState?.getBoolean(STATE_ALL_DAYS) ?: false
@@ -97,10 +95,12 @@ class PresenceActivity : AppCompatActivity() {
     private var renderedKey: PresenceViewModel.State? = null
     private var progressView: TextView? = null
 
-    private fun progressText(running: PerSubjectPresence?): String {
-        val progress = if (running != null && running.total > 0) " ${running.read}/${running.total}" else ""
-        return "Reading per subject…$progress"
-    }
+    private fun progressText(running: PerSubjectPresence?): String =
+        if (running != null && running.total > 0) {
+            getString(R.string.presence_reading_subjects_progress, running.read, running.total)
+        } else {
+            getString(R.string.presence_reading_subjects)
+        }
 
     private fun render(state: PresenceViewModel.State) {
         val stored = store.load(state.period)
@@ -139,40 +139,46 @@ class PresenceActivity : AppCompatActivity() {
         ring.percent = percent
         percent?.let { ring.color = barColor(presenceLevel(it)) }
 
-        view.findViewById<TextView>(R.id.periodLabel).text = period.phrase.replaceFirstChar { it.uppercase() }
+        val periodPhrase = periodPhrase(period)
+        val locale = AppLocale.displayLocale(this)
+        view.findViewById<TextView>(R.id.periodLabel).text = periodPhrase.replaceFirstChar { it.titlecase(locale) }
         val present = view.findViewById<TextView>(R.id.presentHours)
         val absent = view.findViewById<TextView>(R.id.absentHours)
         when {
             numbers == null -> {
-                present.text = "Not read yet"
+                present.text = getString(R.string.presence_not_read)
                 absent.visibility = View.GONE
             }
             !numbers.hasData -> {
-                present.text = "No lessons registered"
+                present.text = getString(R.string.presence_no_lessons)
                 absent.visibility = View.GONE
             }
             else -> {
-                present.text = numbers.presentHours?.let { "${hours(it)} present" } ?: "Present hours unknown"
-                absent.text = numbers.absentHours?.let { "${hours(it)} absent" }
+                present.text = numbers.presentHours?.let { getString(R.string.presence_hours_present, hours(it)) }
+                    ?: getString(R.string.presence_hours_unknown)
+                absent.text = numbers.absentHours?.let { getString(R.string.presence_hours_absent, hours(it)) }
                 absent.visibility = if (numbers.absentHours == null) View.GONE else View.VISIBLE
             }
         }
         val level = view.findViewById<TextView>(R.id.level)
         if (percent != null) {
             val l = presenceLevel(percent)
-            val text = when (l) {
-                PresenceLevel.GOOD -> "On track"
-                PresenceLevel.WARNING -> "Below 90%"
-                PresenceLevel.LOW -> "Below 80%"
-            }
+            val text = getString(
+                when (l) {
+                    PresenceLevel.GOOD -> R.string.presence_level_good
+                    PresenceLevel.WARNING -> R.string.presence_level_warning
+                    PresenceLevel.LOW -> R.string.presence_level_low
+                }
+            )
             styleLevel(level, text, l)
         }
         view.findViewById<View>(R.id.summaryArea).apply {
             isFocusable = true
             contentDescription = if (percent != null) {
-                "${formatPercent(percent)} present ${period.phrase}. ${present.text}. ${if (absent.visibility == View.VISIBLE) absent.text else ""}"
+                "${getString(R.string.more_attendance_summary, formatPercent(percent), periodPhrase)}. ${present.text}. " +
+                    if (absent.visibility == View.VISIBLE) absent.text else ""
             } else {
-                "${period.phrase}: ${present.text}"
+                "$periodPhrase: ${present.text}"
             }
         }
 
@@ -180,7 +186,7 @@ class PresenceActivity : AppCompatActivity() {
         for (p in PresencePeriod.entries) {
             val chip = layoutInflater.inflate(R.layout.item_period_chip, chips, false) as Chip
             chip.id = View.generateViewId()
-            chip.text = p.label
+            chip.text = periodLabel(p)
             chip.tag = p
             chips.addView(chip)
             if (p == period) chip.isChecked = true
@@ -197,20 +203,23 @@ class PresenceActivity : AppCompatActivity() {
     private fun absenceSection(overview: PresenceOverview) {
         val absence = overview.absence ?: return
         if (listOf(absence.authorizedHours, absence.unauthorizedHours, absence.authorizedReports, absence.unauthorizedReports).all { it == null }) return
-        content.addView(sectionHeader(layoutInflater, content, "Absence"))
+        content.addView(sectionHeader(layoutInflater, content, getString(R.string.presence_section_absence)))
         val rows = listOf(
-            absenceRow("Geoorloofd", "Excused", absence.authorizedHours, absence.authorizedReports, alarming = false),
-            absenceRow("Ongeoorloofd", "Unexcused", absence.unauthorizedHours, absence.unauthorizedReports, alarming = true),
+            absenceRow(getString(R.string.presence_excused), absence.authorizedHours, absence.authorizedReports, alarming = false),
+            absenceRow(getString(R.string.presence_unexcused), absence.unauthorizedHours, absence.unauthorizedReports, alarming = true),
         )
         content.addView(cardOf(layoutInflater, content, rows))
     }
 
-    private fun absenceRow(title: String, meaning: String, hours: Double?, reports: Double?, alarming: Boolean): View {
-        val reportText = reports?.let { val n = it.toLong(); if (n == 1L) "1 report" else "$n reports" }
+    private fun absenceRow(title: String, hours: Double?, reports: Double?, alarming: Boolean): View {
+        val reportText = reports?.let {
+            val n = it.toLong()
+            if (n == 1L) getString(R.string.presence_report_one) else getString(R.string.presence_report_many, n)
+        }
         return recordRow(
             layoutInflater, content,
             title = title,
-            summary = listOfNotNull(meaning, reportText).joinToString(" · "),
+            summary = reportText,
             value = hours?.let { hours(it) },
             tone = if (alarming && (hours ?: 0.0) > 0.0) Tone.ERROR else Tone.NEUTRAL,
         )
@@ -219,7 +228,7 @@ class PresenceActivity : AppCompatActivity() {
     // ---- Per subject ----
 
     private fun subjectSection(state: PresenceViewModel.State, overview: PresenceOverview) {
-        content.addView(sectionHeader(layoutInflater, content, "Per subject"))
+        content.addView(sectionHeader(layoutInflater, content, getString(R.string.presence_section_per_subject)))
         val running = state.perSubject
         val subjects = overview.subjects
             ?: running?.subjects?.map { SubjectPresence(it.label, presenceNumbers(it.charts)) }
@@ -237,12 +246,12 @@ class PresenceActivity : AppCompatActivity() {
 
         val note = when {
             running != null -> null
-            state.subjectsFailed && subjects == null -> "Couldn't read per subject. Pull down to try again."
-            subjects == null -> "Not read yet. Pull down to read per subject."
+            state.subjectsFailed && subjects == null -> getString(R.string.presence_subjects_failed)
+            subjects == null -> getString(R.string.presence_subjects_not_read)
             overview.subjectsRead < overview.subjectsTotal ->
-                "Read ${overview.subjectsRead} of ${overview.subjectsTotal} subjects before the time limit. Pull down to try again."
-            subjects.isEmpty() -> "No subject has registered lessons ${overview.period.phrase}."
-            else -> "Subjects without registered lessons are left out."
+                getString(R.string.presence_subjects_partial, overview.subjectsRead, overview.subjectsTotal)
+            subjects.isEmpty() -> getString(R.string.presence_subjects_empty, periodPhrase(overview.period))
+            else -> getString(R.string.presence_subjects_footnote)
         }
         note?.let { content.addView(footnote(layoutInflater, content, it)) }
     }
@@ -267,15 +276,16 @@ class PresenceActivity : AppCompatActivity() {
             bar.setProgressCompat(0, false)
         }
         val hours = listOfNotNull(
-            numbers.presentHours?.let { "${hours(it)} present" },
-            numbers.absentHours?.takeIf { it > 0.0 }?.let { "${hours(it)} absent" },
+            numbers.presentHours?.let { getString(R.string.presence_hours_present, hours(it)) },
+            numbers.absentHours?.takeIf { it > 0.0 }?.let { getString(R.string.presence_hours_absent, hours(it)) },
         ).joinToString(" · ")
         row.findViewById<TextView>(R.id.hours).apply {
             text = hours
             visibility = if (hours.isEmpty()) View.GONE else View.VISIBLE
         }
-        row.contentDescription = "${subject.name}, ${percent?.let { formatPercent(it) + " present" } ?: "percentage unknown"}" +
-            if (hours.isNotEmpty()) ", $hours" else ""
+        val pctDesc = percent?.let { getString(R.string.presence_percent_present, formatPercent(it)) }
+            ?: getString(R.string.presence_percent_unknown)
+        row.contentDescription = "${subject.name}, $pctDesc" + if (hours.isNotEmpty()) ", $hours" else ""
         return row
     }
 
@@ -286,14 +296,14 @@ class PresenceActivity : AppCompatActivity() {
         val days = lessonsByDay(stored?.value.orEmpty(), LocalDate.now(Config.ZONE))
         val note = when {
             days.isNotEmpty() -> null
-            state.loadingRecent -> "Reading recent lessons…"
-            state.recentFailed -> "Couldn't read the recent lessons. Pull down to try again."
-            stored != null -> "No lessons in the last four weeks."
+            state.loadingRecent -> getString(R.string.presence_recent_loading)
+            state.recentFailed -> getString(R.string.presence_recent_failed)
+            stored != null -> getString(R.string.presence_recent_empty)
             else -> null
         }
         if (days.isEmpty() && note == null) return
 
-        content.addView(sectionHeader(layoutInflater, content, "Recent lessons"))
+        content.addView(sectionHeader(layoutInflater, content, getString(R.string.presence_section_recent)))
         note?.let { content.addView(footnote(layoutInflater, content, it)) }
         val shown = if (allDays) days else days.take(DAYS_SHOWN)
         shown.forEachIndexed { i, (date, lessons) ->
@@ -304,7 +314,7 @@ class PresenceActivity : AppCompatActivity() {
         }
         if (days.size > DAYS_SHOWN) {
             content.addView(MaterialButton(this, null, MaterialR.attr.borderlessButtonStyle).apply {
-                text = if (allDays) "Show fewer days" else "Show all ${days.size} days"
+                text = if (allDays) getString(R.string.presence_show_fewer) else getString(R.string.presence_show_all, days.size)
                 setOnClickListener {
                     allDays = !allDays
                     renderedKey = null // not a progress tick: draw everything again
@@ -312,15 +322,19 @@ class PresenceActivity : AppCompatActivity() {
                 }
             })
         }
-        if (state.loadingRecent && days.isNotEmpty()) content.addView(footnote(layoutInflater, content, "Updating recent lessons…"))
+        if (state.loadingRecent && days.isNotEmpty()) {
+            content.addView(footnote(layoutInflater, content, getString(R.string.presence_recent_updating)))
+        }
     }
 
     private fun dayTitle(date: LocalDate): View = TextView(this).apply {
+        val locale = AppLocale.displayLocale(this@PresenceActivity)
         layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         setPadding(dp(20), dp(14), dp(20), dp(10))
         setTextAppearance(MaterialR.style.TextAppearance_Material3_TitleSmall)
         setTextColor(MaterialColors.getColor(this, MaterialR.attr.colorPrimary))
-        text = date.format(DAY_FORMAT)
+        text = date.format(DateTimeFormatter.ofPattern("EEEE d MMMM", locale))
+            .replaceFirstChar { it.titlecase(locale) }
         isFocusable = true
         if (android.os.Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
     }
@@ -330,11 +344,11 @@ class PresenceActivity : AppCompatActivity() {
         val time = "${entry.start.format(TIME_FORMAT)} – ${entry.end.format(TIME_FORMAT)}"
         val row = recordRow(
             layoutInflater, content,
-            title = entry.lesson.ifEmpty { "Lesson" },
+            title = entry.lesson.ifEmpty { getString(R.string.presence_lesson_fallback) },
             summary = listOfNotNull(time, entry.reported).joinToString(" · "),
         )
         val label = row.findViewById<TextView>(R.id.value)
-        val text = status.label.ifEmpty { entry.status }
+        val text = statusLabel(status).ifEmpty { entry.status }
         if (text.isNotEmpty()) styleStatus(label, text, status)
         return row
     }
@@ -344,8 +358,8 @@ class PresenceActivity : AppCompatActivity() {
     private fun showEmpty(state: PresenceViewModel.State, empty: Boolean) {
         val problem = state.problem
         val (title, message) = when {
-            problem != null -> "Couldn't read your attendance" to problem.message + "\n\nPull down to try again."
-            else -> "Reading your attendance…" to "This takes a few seconds."
+            problem != null -> getString(R.string.presence_empty_error) to getString(R.string.portal_pull_retry, problem.message)
+            else -> getString(R.string.presence_empty_loading) to getString(R.string.portal_reading_message)
         }
         findViewById<TextView>(R.id.emptyTitle).text = title
         findViewById<TextView>(R.id.emptyMessage).text = message
@@ -354,22 +368,55 @@ class PresenceActivity : AppCompatActivity() {
     }
 
     private fun showProblem(problem: PortalProblem) {
-        val bar = Snackbar.make(findViewById(R.id.root), "Couldn't update. ${problem.message}", Snackbar.LENGTH_LONG)
+        val bar = Snackbar.make(
+            findViewById(R.id.root),
+            "${getString(R.string.portal_update_error_prefix)} ${problem.message}",
+            Snackbar.LENGTH_LONG,
+        )
         if (problem.needsLogin) {
-            bar.setAction("Log in") { startActivity(Intent(this, LoginActivity::class.java)) }
+            bar.setAction(R.string.common_log_in) { startActivity(Intent(this, LoginActivity::class.java)) }
         } else {
-            bar.setAction("Details") {
+            bar.setAction(R.string.common_details) {
                 MaterialAlertDialogBuilder(this)
-                    .setTitle("Couldn't read Eduarte")
-                    .setMessage("${problem.message}\n\nDetails: ${problem.details}")
-                    .setPositiveButton("Close", null)
+                    .setTitle(R.string.portal_read_error_title)
+                    .setMessage(getString(R.string.portal_error_details, problem.message, problem.details))
+                    .setPositiveButton(R.string.common_close, null)
                     .show()
             }
         }
         bar.show()
     }
 
-    // ---- Colors ----
+    // ---- Labels & Colors ----
+
+    private fun periodLabel(period: PresencePeriod): String = getString(
+        when (period) {
+            PresencePeriod.SCHOOL_YEAR -> R.string.presence_period_school_year
+            PresencePeriod.THIS_MONTH -> R.string.presence_period_this_month
+            PresencePeriod.LAST_MONTH -> R.string.presence_period_last_month
+            PresencePeriod.THIS_WEEK -> R.string.presence_period_this_week
+            PresencePeriod.LAST_WEEK -> R.string.presence_period_last_week
+        }
+    )
+
+    private fun periodPhrase(period: PresencePeriod): String = getString(
+        when (period) {
+            PresencePeriod.SCHOOL_YEAR -> R.string.presence_phrase_school_year
+            PresencePeriod.THIS_MONTH -> R.string.presence_phrase_this_month
+            PresencePeriod.LAST_MONTH -> R.string.presence_phrase_last_month
+            PresencePeriod.THIS_WEEK -> R.string.presence_phrase_this_week
+            PresencePeriod.LAST_WEEK -> R.string.presence_phrase_last_week
+        }
+    )
+
+    private fun statusLabel(status: LessonStatus): String = when (status) {
+        LessonStatus.PRESENT -> getString(R.string.presence_status_present)
+        LessonStatus.AUTHORIZED -> getString(R.string.presence_status_authorized)
+        LessonStatus.UNAUTHORIZED -> getString(R.string.presence_status_unauthorized)
+        LessonStatus.ABSENT -> getString(R.string.presence_status_absent)
+        LessonStatus.NOT_APPLICABLE -> getString(R.string.presence_status_na)
+        LessonStatus.OTHER -> ""
+    }
 
     @ColorInt
     private fun barColor(level: PresenceLevel): Int = ContextCompat.getColor(
@@ -408,18 +455,17 @@ class PresenceActivity : AppCompatActivity() {
         view.visibility = View.VISIBLE
     }
 
-    private fun hours(value: Double) = if (value == 1.0) "1 hour" else "${formatHours(value)} hours"
+    private fun hours(value: Double) =
+        if (value == 1.0) getString(R.string.presence_hour_one) else getString(R.string.presence_hour_many, formatHours(value))
 
     private fun dp(value: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value.toFloat(), resources.displayMetrics).toInt()
 
     private companion object {
-        const val TITLE = "Presentie"
         const val STATE_ALL_DAYS = "all_days"
 
         /** Days of recent lessons shown before "Show all days". */
         const val DAYS_SHOWN = 5
 
-        val DAY_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)
         val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("H:mm")
     }
 }

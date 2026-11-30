@@ -28,7 +28,7 @@ import dev.eduartesync.ui.showLoginLog
 import dev.eduartesync.update.UpdateChecker
 
 /**
- * Meer tab: everything that isn't the rooster or grades. Rows are plain data in [sections], so a
+ * More tab: everything that isn't the schedule or grades. Rows are plain data in [sections], so a
  * new portal feature is one more [Entry] in the Eduarte section.
  */
 class MoreFragment : Fragment(R.layout.fragment_more) {
@@ -44,7 +44,7 @@ class MoreFragment : Fragment(R.layout.fragment_more) {
     private class Section(val title: String, val entries: List<Entry>)
 
     /**
-     * Drawn on every resume, not once: the Presentie row shows the last read percentage, which
+     * Drawn on every resume, not once: the attendance row shows the last read percentage, which
      * changes after visiting that screen (the tab stays alive in the background meanwhile).
      */
     override fun onResume() {
@@ -55,24 +55,24 @@ class MoreFragment : Fragment(R.layout.fragment_more) {
     }
 
     private fun sections() = listOf(
-        Section("Eduarte", listOf(
-            Entry(R.drawable.ic_event_busy, "Presentie", presenceSummary()) { start(PresenceActivity::class.java) },
-            Entry(R.drawable.ic_school, "Studie", "Your programmes and study points") { start(StudyActivity::class.java) },
-            Entry(R.drawable.ic_book, "Vakken", "Subjects and their codes") { start(CoursesActivity::class.java) },
-            Entry(R.drawable.ic_group, "Groepen", "Your classes and who is in them") { start(GroupsActivity::class.java) },
-            Entry(R.drawable.ic_assignment, "Dossier", "Notes from talks with your mentor") { start(DossierActivity::class.java) },
-            Entry(R.drawable.ic_description, "Documents", "Letters and forms from school") { start(DocumentsActivity::class.java) },
-            Entry(R.drawable.ic_public, "Open Eduarte in browser", Config.PORTAL_HOST, external = true) { open(Config.PORTAL_URL) },
+        Section(getString(R.string.more_section_eduarte), listOf(
+            Entry(R.drawable.ic_event_busy, getString(R.string.more_attendance), presenceSummary()) { start(PresenceActivity::class.java) },
+            Entry(R.drawable.ic_school, getString(R.string.more_study), getString(R.string.more_study_summary)) { start(StudyActivity::class.java) },
+            Entry(R.drawable.ic_book, getString(R.string.more_courses), getString(R.string.more_courses_summary)) { start(CoursesActivity::class.java) },
+            Entry(R.drawable.ic_group, getString(R.string.more_groups), getString(R.string.more_groups_summary)) { start(GroupsActivity::class.java) },
+            Entry(R.drawable.ic_assignment, getString(R.string.more_dossier), getString(R.string.more_dossier_summary)) { start(DossierActivity::class.java) },
+            Entry(R.drawable.ic_description, getString(R.string.more_documents), getString(R.string.more_documents_summary)) { start(DocumentsActivity::class.java) },
+            Entry(R.drawable.ic_public, getString(R.string.more_open_browser), Config.PORTAL_HOST, external = true) { open(Config.PORTAL_URL) },
         )),
-        Section("Rooster", listOf(
-            Entry(R.drawable.ic_book, "Subjects", "Your own name, emoji and color per subject") {
+        Section(getString(R.string.more_section_schedule), listOf(
+            Entry(R.drawable.ic_book, getString(R.string.more_custom_subjects), getString(R.string.more_custom_subjects_summary)) {
                 startActivity(Intent(requireContext(), SubjectsActivity::class.java))
             },
         )),
-        Section("App", listOf(
-            Entry(R.drawable.ic_settings, "Settings", "Sync, notifications, login") { (requireActivity() as MainActivity).openSettings() },
-            Entry(R.drawable.ic_history, "Login log", "What happened during recent logins") { showLoginLog(requireContext()) },
-            Entry(R.drawable.ic_info, "About", "Version ${UpdateChecker.currentVersion(requireContext())}") { showAbout() },
+        Section(getString(R.string.more_section_app), listOf(
+            Entry(R.drawable.ic_settings, getString(R.string.common_settings), getString(R.string.more_settings_summary)) { (requireActivity() as MainActivity).openSettings() },
+            Entry(R.drawable.ic_history, getString(R.string.more_login_log), getString(R.string.more_login_log_summary)) { showLoginLog(requireContext()) },
+            Entry(R.drawable.ic_info, getString(R.string.more_about), getString(R.string.more_about_version, UpdateChecker.currentVersion(requireContext()))) { showAbout() },
         )),
     )
 
@@ -106,13 +106,9 @@ class MoreFragment : Fragment(R.layout.fragment_more) {
         val context = requireContext()
         MaterialAlertDialogBuilder(context)
             .setTitle(getString(R.string.app_name))
-            .setMessage(
-                "Version ${UpdateChecker.currentVersion(context)}\n\n" +
-                    "Copies your Talnet Eduarte rooster into a calendar on your phone. An unofficial app, " +
-                    "not made by Eduarte or your school. No server, no analytics, no ads."
-            )
-            .setPositiveButton("Source code") { _, _ -> open("https://github.com/${Config.GITHUB_REPO}") }
-            .setNegativeButton("Close", null)
+            .setMessage(getString(R.string.about_message, UpdateChecker.currentVersion(context)))
+            .setPositiveButton(R.string.about_source) { _, _ -> open("https://github.com/${Config.GITHUB_REPO}") }
+            .setNegativeButton(R.string.common_close, null)
             .show()
     }
 
@@ -120,8 +116,12 @@ class MoreFragment : Fragment(R.layout.fragment_more) {
     private fun presenceSummary(): String {
         val overview = PresenceStore(requireContext()).load(PresencePeriod.SCHOOL_YEAR)?.value
         val percent = overview?.presence?.takeIf { it.hasData }?.percent
-            ?: return "Your attendance, also per subject"
-        return "${formatPercent(percent)} present ${PresencePeriod.SCHOOL_YEAR.phrase}"
+            ?: return getString(R.string.more_attendance_default)
+        return getString(
+            R.string.more_attendance_summary,
+            formatPercent(percent),
+            getString(R.string.presence_phrase_school_year),
+        )
     }
 
     private fun start(activity: Class<*>) = startActivity(Intent(requireContext(), activity))

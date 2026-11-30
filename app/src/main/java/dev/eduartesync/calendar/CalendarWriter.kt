@@ -20,7 +20,7 @@ import java.time.LocalDate
  * Writes lessons into the app's own local calendar ("Eduarte rooster").
  * Only that calendar is ever read or changed.
  */
-class CalendarWriter(context: Context) {
+class CalendarWriter(private val context: Context) {
     private val resolver = context.contentResolver
 
     /**
@@ -63,7 +63,7 @@ class CalendarWriter(context: Context) {
 
         val window = if (reportUntil == null) LongRange.EMPTY
         else fromMillis until reportUntil.plusDays(1).atStartOfDay(Config.ZONE).toInstant().toEpochMilli()
-        return describeChanges(existing, plan, Config.ZONE, window)
+        return describeChanges(existing, plan, Config.ZONE, window, ChangeLabels.from(context))
     }
 
     /** Deletes the app's calendar and everything in it. The next sync creates it again. */

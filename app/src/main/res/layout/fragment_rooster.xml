@@ -34,7 +34,7 @@
             style="@style/Widget.Material3.Button.IconButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="Previous week"
+            android:contentDescription="@string/rooster_prev_week"
             app:icon="@drawable/ic_chevron_left" />
 
         <Button
@@ -42,7 +42,7 @@
             style="@style/Widget.Material3.Button.IconButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="Next week"
+            android:contentDescription="@string/rooster_next_week"
             app:icon="@drawable/ic_chevron_right" />
 
         <!-- Sync status: an icon, or a spinner while syncing; tap for details -->
@@ -78,7 +78,7 @@
             style="@style/Widget.Material3.Button.IconButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="Settings"
+            android:contentDescription="@string/common_settings"
             app:icon="@drawable/ic_settings" />
     </LinearLayout>
 

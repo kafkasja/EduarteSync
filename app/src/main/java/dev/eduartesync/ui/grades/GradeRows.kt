@@ -12,19 +12,18 @@ import dev.eduartesync.grades.SubjectGrades
 import dev.eduartesync.grades.formatDutch
 import dev.eduartesync.grades.formatWeight
 import dev.eduartesync.grades.isInsufficient
+import dev.eduartesync.settings.AppLocale
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import com.google.android.material.R as MaterialR
-
-private val gradeDate = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)
 
 /** One grade row. [showSubject] in the Recent list, where grades of all subjects are mixed. */
 internal fun gradeRow(inflater: LayoutInflater, parent: ViewGroup, grade: Grade, showSubject: Boolean): View {
     val row = inflater.inflate(R.layout.item_grade, parent, false)
+    val dateFmt = DateTimeFormatter.ofPattern("d MMM", AppLocale.displayLocale(inflater.context))
     row.findViewById<TextView>(R.id.description).text = grade.description.ifBlank { grade.subject }
     val meta = listOfNotNull(
         grade.subject.takeIf { showSubject },
-        grade.date?.format(gradeDate),
+        grade.date?.format(dateFmt),
         grade.period.takeIf { !showSubject },
         formatWeight(grade.weight),
     ).joinToString(" · ")
@@ -44,17 +43,24 @@ internal fun subjectCard(
     expanded: Boolean,
     onToggle: () -> Unit,
 ): View {
+    val context = inflater.context
     val card = inflater.inflate(R.layout.item_grade_subject, parent, false)
     card.findViewById<TextView>(R.id.subject).text = subject.subject
     val count = subject.grades.size
-    card.findViewById<TextView>(R.id.count).text = if (count == 1) "1 grade" else "$count grades"
+    val countLabel = if (count == 1) {
+        context.getString(R.string.grades_count_one)
+    } else {
+        context.getString(R.string.grades_count_many, count)
+    }
+    card.findViewById<TextView>(R.id.count).text = countLabel
 
     val average = card.findViewById<TextView>(R.id.average)
     if (subject.average == null) {
         average.visibility = View.GONE
     } else {
-        styleValue(average, formatDutch(subject.average), insufficient = isInsufficient(subject.average), numeric = true)
-        average.contentDescription = "Average ${formatDutch(subject.average)}"
+        val formatted = formatDutch(subject.average)
+        styleValue(average, formatted, insufficient = isInsufficient(subject.average), numeric = true)
+        average.contentDescription = context.getString(R.string.grades_average_a11y, formatted)
     }
 
     val list = card.findViewById<ViewGroup>(R.id.grades)
@@ -67,11 +73,12 @@ internal fun subjectCard(
     list.visibility = if (expanded) View.VISIBLE else View.GONE
     card.findViewById<View>(R.id.expand).rotation = if (expanded) 180f else 0f
 
+    val stateDesc = context.getString(if (expanded) R.string.common_expanded else R.string.common_collapsed)
     card.findViewById<View>(R.id.header).apply {
         setOnClickListener { onToggle() }
-        contentDescription = "${subject.subject}, $count grades" +
-            (subject.average?.let { ", average ${formatDutch(it)}" } ?: "") +
-            if (expanded) ", expanded" else ", collapsed"
+        contentDescription = "${subject.subject}, $countLabel" +
+            (subject.average?.let { context.getString(R.string.grades_subject_a11y_avg, formatDutch(it)) } ?: "") +
+            ", $stateDesc"
     }
     return card
 }

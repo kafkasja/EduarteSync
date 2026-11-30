@@ -10,13 +10,14 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
+import androidx.work.ForegroundInfo
 import dev.eduartesync.R
 import dev.eduartesync.auth.LoginActivity
 import dev.eduartesync.auth.SavedLogin
-import dev.eduartesync.source.Reason
-import androidx.work.ForegroundInfo
 import dev.eduartesync.calendar.ScheduleChange
 import dev.eduartesync.calendar.summarize
+import dev.eduartesync.settings.AppLocale
+import dev.eduartesync.source.Reason
 import dev.eduartesync.ui.MainActivity
 
 /**
@@ -35,61 +36,78 @@ object Notifier {
     private const val CHANNEL_SYNCING = "syncing"
     private const val MAX_LINES = 6
 
-    fun loginRequired(context: Context, reason: Reason? = null) = show(
-        context, CHANNEL_PROBLEMS, ID_PROBLEM,
-        title = "Log in to Eduarte again",
-        text = loginRequiredText(context, reason) + " Tap to log in, your schedule syncs right after.",
-        intent = Intent(context, LoginActivity::class.java),
-    )
+    fun loginRequired(context: Context, reason: Reason? = null) {
+        val localized = AppLocale.localize(context)
+        show(
+            localized, CHANNEL_PROBLEMS, ID_PROBLEM,
+            title = localized.getString(R.string.notif_login_title),
+            text = localized.getString(R.string.notif_login_tap, loginRequiredText(localized, reason)),
+            intent = Intent(localized, LoginActivity::class.java),
+        )
+    }
 
     /** Why the user has to log in, in plain words. */
-    fun loginRequiredText(context: Context, reason: Reason?): String = when {
-        // Kept from being tried again and again, see SavedLogin.setPasswordRejected.
-        reason != null && SavedLogin.isEnabled(context) && SavedLogin.isPasswordRejected(context) ->
-            "Microsoft said the saved password is wrong, so it isn't filled in anymore. Log in once with your current password."
-        else -> loginRequiredReason(context, reason)
+    fun loginRequiredText(context: Context, reason: Reason?): String {
+        val localized = AppLocale.localize(context)
+        return when {
+            // Kept from being tried again and again, see SavedLogin.setPasswordRejected.
+            reason != null && SavedLogin.isEnabled(localized) && SavedLogin.isPasswordRejected(localized) ->
+                localized.getString(R.string.notif_login_rejected)
+            else -> loginRequiredReason(localized, reason)
+        }
     }
 
     private fun loginRequiredReason(context: Context, reason: Reason?): String = when (reason) {
         Reason.PASSWORD -> if (SavedLogin.isEnabled(context)) {
-            "Microsoft asked for your password and the saved one didn't work (or none is saved yet)."
+            context.getString(R.string.notif_login_password_saved)
         } else {
-            "Microsoft asks for your password again. Turn on \"Fill in my email and password\" in settings to have it filled in for you."
+            context.getString(R.string.notif_login_password_off)
         }
-        Reason.AUTHENTICATOR -> "Microsoft wants you to approve the sign-in in the Authenticator."
-        Reason.ERROR -> "Microsoft showed an error while signing in."
-        null -> "Your Eduarte login has expired."
+        Reason.AUTHENTICATOR -> context.getString(R.string.notif_login_authenticator)
+        Reason.ERROR -> context.getString(R.string.notif_login_error)
+        null -> context.getString(R.string.notif_login_expired)
     }
 
-    fun syncFailed(context: Context, problem: SyncProblem) = show(
-        context, CHANNEL_PROBLEMS, ID_PROBLEM,
-        title = "Schedule not synced",
-        text = "${problem.message}\n\nDetails: ${problem.details}",
-        intent = Intent(context, MainActivity::class.java),
-    )
+    fun syncFailed(context: Context, problem: SyncProblem) {
+        val localized = AppLocale.localize(context)
+        show(
+            localized, CHANNEL_PROBLEMS, ID_PROBLEM,
+            title = localized.getString(R.string.notif_failed_title),
+            text = localized.getString(R.string.portal_error_details, problem.message, problem.details),
+            intent = Intent(localized, MainActivity::class.java),
+        )
+    }
 
     /**
      * A sync the user started (or a portal page opened in the app) waits for them to approve the
      * sign-in in the Authenticator. [reading] says what is being read, for the text.
      */
-    fun approveSignIn(context: Context, number: String?, reading: String = "your schedule") = show(
-        context, CHANNEL_SIGN_IN, ID_APPROVE,
-        title = if (number != null) "Tap $number in the Authenticator" else "Approve the sign-in in the Authenticator",
-        text = "Microsoft wants to confirm it's you before Eduarte Sync can read $reading. " +
-            "It continues by itself once you approve.",
-        intent = Intent(context, MainActivity::class.java),
-        autoCancel = false,
-    )
+    fun approveSignIn(context: Context, number: String?, reading: String? = null) {
+        val localized = AppLocale.localize(context)
+        val what = reading ?: localized.getString(R.string.notif_approve_reading_schedule)
+        show(
+            localized, CHANNEL_SIGN_IN, ID_APPROVE,
+            title = if (number != null) {
+                localized.getString(R.string.notif_approve_title_number, number)
+            } else {
+                localized.getString(R.string.notif_approve_title_generic)
+            },
+            text = localized.getString(R.string.notif_approve_text, what),
+            intent = Intent(localized, MainActivity::class.java),
+            autoCancel = false,
+        )
+    }
 
     fun clearApproveSignIn(context: Context) =
         context.getSystemService(NotificationManager::class.java).cancel(ID_APPROVE)
 
     /** Shown only on Android 11 and older while a manual sync runs as a foreground job. */
     fun syncingForegroundInfo(context: Context): ForegroundInfo {
-        ensureChannels(context)
-        val notification = NotificationCompat.Builder(context, CHANNEL_SYNCING)
+        val localized = AppLocale.localize(context)
+        ensureChannels(localized)
+        val notification = NotificationCompat.Builder(localized, CHANNEL_SYNCING)
             .setSmallIcon(R.drawable.ic_stat_sync)
-            .setContentTitle("Syncing schedule")
+            .setContentTitle(localized.getString(R.string.notif_syncing_title))
             .setOngoing(true)
             .build()
         return ForegroundInfo(ID_SYNCING, notification)
@@ -101,19 +119,22 @@ object Notifier {
     /** Lists what changed. Nothing is shown when nothing changed or the user muted these. */
     fun scheduleChanged(context: Context, changes: List<ScheduleChange>) {
         if (changes.isEmpty()) return
+        val localized = AppLocale.localize(context)
         val lines = changes.take(MAX_LINES).map { it.text } +
-            listOfNotNull(if (changes.size > MAX_LINES) "and ${changes.size - MAX_LINES} more" else null)
+            listOfNotNull(
+                if (changes.size > MAX_LINES) localized.getString(R.string.notif_changes_more, changes.size - MAX_LINES) else null
+            )
 
         val ignore = PendingIntent.getBroadcast(
-            context, 0, Intent(context, IgnoreChangesReceiver::class.java),
+            localized, 0, Intent(localized, IgnoreChangesReceiver::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         show(
-            context, CHANNEL_CHANGES, ID_CHANGES,
-            title = "Schedule changed: ${summarize(changes)}",
+            localized, CHANNEL_CHANGES, ID_CHANGES,
+            title = localized.getString(R.string.notif_changes_title, summarize(localized, changes)),
             text = lines.joinToString("\n"),
-            intent = Intent(context, MainActivity::class.java),
-        ) { it.addAction(0, "Ignore", ignore) }
+            intent = Intent(localized, MainActivity::class.java),
+        ) { it.addAction(0, localized.getString(R.string.notif_changes_ignore), ignore) }
     }
 
     /**
@@ -123,29 +144,43 @@ object Notifier {
      * by hand before.
      */
     fun muteChanges(context: Context): Boolean {
-        val manager = context.getSystemService(NotificationManager::class.java)
+        val localized = AppLocale.localize(context)
+        val manager = localized.getSystemService(NotificationManager::class.java)
         manager.cancel(ID_CHANGES)
-        manager.createNotificationChannel(changesChannel(NotificationManager.IMPORTANCE_NONE))
+        manager.createNotificationChannel(changesChannel(localized, NotificationManager.IMPORTANCE_NONE))
         return manager.getNotificationChannel(CHANNEL_CHANGES)?.importance == NotificationManager.IMPORTANCE_NONE
     }
 
     /** Creating an existing channel never raises its importance, so a muted channel stays muted. */
     fun ensureChannels(context: Context) {
-        val manager = context.getSystemService(NotificationManager::class.java)
+        val localized = AppLocale.localize(context)
+        val manager = localized.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_PROBLEMS, "Sync problems", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Login expired or the schedule could not be synced"
+            NotificationChannel(
+                CHANNEL_PROBLEMS,
+                localized.getString(R.string.channel_problems_name),
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply {
+                description = localized.getString(R.string.channel_problems_desc)
             }
         )
-        manager.createNotificationChannel(changesChannel(NotificationManager.IMPORTANCE_DEFAULT))
+        manager.createNotificationChannel(changesChannel(localized, NotificationManager.IMPORTANCE_DEFAULT))
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_SIGN_IN, "Approve sign-in", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "When a sync you started needs you to approve the sign-in in the Authenticator"
+            NotificationChannel(
+                CHANNEL_SIGN_IN,
+                localized.getString(R.string.channel_signin_name),
+                NotificationManager.IMPORTANCE_HIGH,
+            ).apply {
+                description = localized.getString(R.string.channel_signin_desc)
             }
         )
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_SYNCING, "Syncing", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Only on older Android versions, while a sync you started runs"
+            NotificationChannel(
+                CHANNEL_SYNCING,
+                localized.getString(R.string.channel_syncing_name),
+                NotificationManager.IMPORTANCE_LOW,
+            ).apply {
+                description = localized.getString(R.string.channel_syncing_desc)
             }
         )
     }
@@ -163,9 +198,9 @@ object Notifier {
             .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
             .putExtra(Settings.EXTRA_CHANNEL_ID, CHANNEL_CHANGES)
 
-    private fun changesChannel(importance: Int) =
-        NotificationChannel(CHANNEL_CHANGES, "Schedule changes", importance).apply {
-            description = "What changed in your schedule after a sync"
+    private fun changesChannel(context: Context, importance: Int) =
+        NotificationChannel(CHANNEL_CHANGES, context.getString(R.string.channel_changes_name), importance).apply {
+            description = context.getString(R.string.channel_changes_desc)
         }
 
     private fun show(

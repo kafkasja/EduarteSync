@@ -2,6 +2,8 @@ package dev.eduartesync.portal
 
 import android.content.Context
 import dev.eduartesync.Config
+import dev.eduartesync.R
+import dev.eduartesync.settings.AppLocale
 import dev.eduartesync.source.PortalBrowser
 import dev.eduartesync.source.PortalLock
 import dev.eduartesync.sync.Notifier
@@ -41,9 +43,9 @@ internal object PortalPages {
 internal suspend fun <T> withPortalBrowser(context: Context, block: suspend (PortalBrowser) -> T): T =
     PortalLock.mutex.withLock {
         withContext(Dispatchers.Main) {
-            val appContext = context.applicationContext
+            val appContext = AppLocale.localize(context.applicationContext)
             val browser = PortalBrowser(appContext, interactive = true) { number ->
-                Notifier.approveSignIn(appContext, number, reading = "your Eduarte information")
+                Notifier.approveSignIn(appContext, number, reading = appContext.getString(R.string.portal_reading_info))
             }
             try {
                 block(browser)

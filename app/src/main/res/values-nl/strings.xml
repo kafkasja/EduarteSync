@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Eduarte Sync</string>
+    <string name="login_title">Inloggen bij Eduarte</string>
+
+    <!-- Common -->
+    <string name="common_back">Terug</string>
+    <string name="common_cancel">Annuleren</string>
+    <string name="common_close">Sluiten</string>
+    <string name="common_save">Opslaan</string>
+    <string name="common_yes">Ja</string>
+    <string name="common_copy">Kopiëren</string>
+    <string name="common_copied">Gekopieerd</string>
+    <string name="common_clear">Wissen</string>
+    <string name="common_details">Details</string>
+    <string name="common_settings">Instellingen</string>
+    <string name="common_log_in">Inloggen</string>
+    <string name="common_sync_now">Nu synchroniseren</string>
+    <string name="common_syncing">Synchroniseren…</string>
+    <string name="common_on">Aan</string>
+    <string name="common_off">Uit</string>
+    <string name="common_updated">Bijgewerkt %1$s</string>
+    <string name="common_expanded">uitgeklapt</string>
+    <string name="common_collapsed">ingeklapt</string>
+
+    <!-- Main screen tabs -->
+    <string name="tab_rooster">Rooster</string>
+    <string name="tab_cijfers">Cijfers</string>
+    <string name="tab_meer">Meer</string>
+
+    <!-- Schedule tab -->
+    <string name="rooster_prev_week">Vorige week</string>
+    <string name="rooster_next_week">Volgende week</string>
+    <string name="rooster_go_to_today">%1$s. Ga naar vandaag</string>
+    <string name="rooster_today">Vandaag</string>
+    <string name="rooster_tomorrow">Morgen</string>
+    <string name="rooster_yesterday">Gisteren</string>
+    <string name="rooster_lesson_one">1 les</string>
+    <string name="rooster_lesson_many">%1$d lessen</string>
+    <string name="rooster_cancelled_count">(%1$d uitgevallen)</string>
+    <string name="rooster_week">Week %1$d</string>
+    <string name="rooster_week_hours">Week %1$d · %2$s u</string>
+    <string name="rooster_duration_min">%1$d min</string>
+    <string name="rooster_duration_h">%1$d u</string>
+    <string name="rooster_duration_h_min">%1$d u %2$d min</string>
+    <string name="rooster_now_at">Nu %1$s</string>
+    <string name="rooster_now">Nu</string>
+    <string name="rooster_cancelled">Uitgevallen</string>
+    <string name="rooster_free_now">Nu vrij · tot %1$s</string>
+    <string name="rooster_free_duration">Vrij · %1$s</string>
+    <string name="rooster_a11y_time_range">%1$s tot %2$s</string>
+    <string name="rooster_a11y_room">lokaal %1$s</string>
+    <string name="rooster_a11y_cancelled">uitgevallen</string>
+    <string name="rooster_a11y_now">nu</string>
+    <string name="rooster_a11y_today">, vandaag</string>
+    <string name="rooster_empty_no_access_title">Agendatoegang nodig</string>
+    <string name="rooster_empty_no_access_message">Je rooster staat in een agenda op deze telefoon. Geef toegang om het hier te zien.</string>
+    <string name="rooster_empty_no_access_action">Toegang geven</string>
+    <string name="rooster_empty_not_synced_title">Nog niet gesynchroniseerd</string>
+    <string name="rooster_empty_not_synced_message">Trek omlaag om je rooster op te halen uit Eduarte.</string>
+    <string name="rooster_empty_not_far_title">Nog niet zo ver vooruit gesynchroniseerd</string>
+    <string name="rooster_empty_not_far_message">Pas het bereik aan in de instellingen om meer weken te zien.</string>
+    <string name="rooster_empty_not_far_action">Instellingen openen</string>
+    <string name="rooster_empty_no_lessons_title">Geen lessen</string>
+    <string name="rooster_empty_no_lessons_past">Er waren geen lessen op deze dag.</string>
+    <string name="rooster_empty_no_lessons_future">Niets op je rooster. Geniet van je vrije dag.</string>
+    <string name="rooster_status_a11y">Synchronisatiestatus: %1$s. Tik voor details</string>
+
+    <!-- Lesson details sheet -->
+    <string name="lesson_room">Lokaal %1$s</string>
+    <string name="lesson_group">Groep %1$s</string>
+    <string name="lesson_rename">Hernoemen</string>
+    <string name="lesson_calendar">Agenda</string>
+    <string name="lesson_open_calendar_desc">Openen in agenda</string>
+    <string name="lesson_rename_title">Les hernoemen</string>
+    <string name="lesson_rename_unavailable">Deze les kan niet worden hernoemd. Synchroniseer eerst een keer en probeer het opnieuw.</string>
+    <string name="lesson_name_hint">Naam in agenda</string>
+    <string name="lesson_name_helper_same">Laat leeg om \"%1$s\" te gebruiken.</string>
+    <string name="lesson_name_helper_short">Eduarte noemt dit \"%1$s\". Laat leeg om \"%2$s\" te gebruiken.</string>
+    <string name="lesson_renaming_toast">Hernoemen in je agenda…</string>
+
+    <!-- Grades tab -->
+    <string name="grades_recent">Recent</string>
+    <string name="grades_per_subject">Per vak</string>
+    <string name="grades_fetch_error">Kon je cijfers niet ophalen.</string>
+    <string name="grades_not_available_title">Nog niet beschikbaar</string>
+    <string name="grades_not_available_message">Je cijfers bekijken in de app komt in een volgende versie. Je rooster blijft gewoon synchroniseren.</string>
+    <string name="grades_empty_title">Nog geen cijfers</string>
+    <string name="grades_empty_message">Je school heeft nog geen cijfers geplaatst.</string>
+    <string name="grades_loading_title">Cijfers ophalen…</string>
+    <string name="grades_loading_message">Trek omlaag om opnieuw te proberen.</string>
+    <string name="grades_count_one">1 cijfer</string>
+    <string name="grades_count_many">%1$d cijfers</string>
+    <string name="grades_average_a11y">Gemiddelde %1$s</string>
+    <string name="grades_subject_a11y_avg">, gemiddelde %1$s</string>
+
+    <!-- More tab -->
+    <string name="more_section_eduarte">Eduarte</string>
+    <string name="more_section_schedule">Rooster</string>
+    <string name="more_section_app">App</string>
+    <string name="more_attendance">Presentie</string>
+    <string name="more_attendance_default">Je aanwezigheid, ook per vak</string>
+    <string name="more_attendance_summary">%1$s aanwezig %2$s</string>
+    <string name="more_study">Studie</string>
+    <string name="more_study_summary">Je opleidingen en studiepunten</string>
+    <string name="more_courses">Vakken</string>
+    <string name="more_courses_summary">Vakken en hun codes</string>
+    <string name="more_groups">Groepen</string>
+    <string name="more_groups_summary">Je klassen en wie erin zitten</string>
+    <string name="more_dossier">Dossier</string>
+    <string name="more_dossier_summary">Notities van gesprekken met je mentor</string>
+    <string name="more_documents">Documenten</string>
+    <string name="more_documents_summary">Brieven en formulieren van school</string>
+    <string name="more_open_browser">Eduarte openen in browser</string>
+    <string name="more_custom_subjects">Vakken aanpassen</string>
+    <string name="more_custom_subjects_summary">Je eigen naam, emoji en kleur per vak</string>
+    <string name="more_settings_summary">Synchronisatie, meldingen, taal, inloggen</string>
+    <string name="more_login_log">Inloglogboek</string>
+    <string name="more_login_log_summary">Wat er gebeurde bij recente aanmeldingen</string>
+    <string name="more_about">Over</string>
+    <string name="more_about_version">Versie %1$s</string>
+    <string name="about_message">Versie %1$s\n\nZet je Talnet Eduarte-rooster in een agenda op je telefoon. Een onofficiële app, niet gemaakt door Eduarte of je school. Geen server, geen analytics, geen reclame.</string>
+    <string name="about_source">Broncode</string>
+
+    <!-- Login & login log -->
+    <string name="login_remember">Mijn e-mailadres en wachtwoord versleuteld onthouden op deze telefoon</string>
+    <string name="login_done_toast">Ingelogd, je rooster wordt gesynchroniseerd…</string>
+    <string name="login_log_empty">Nog niets gelogd.</string>
+
+    <!-- Settings -->
+    <string name="settings_section_calendar">Agenda</string>
+    <string name="settings_range_title">Hoe ver vooruit</string>
+    <string name="settings_range_today">Alleen vandaag</string>
+    <string name="settings_range_this_week">Rest van deze week</string>
+    <string name="settings_range_next_week">Tot en met volgende week</string>
+    <string name="settings_range_max">Zo ver mogelijk (8 weken)</string>
+    <string name="settings_short_names_title">Korte lesnamen</string>
+    <string name="settings_short_names_summary">Testing-Advanced wordt Testing, zodat het lokaal op het vergrendelscherm past.</string>
+    <string name="settings_room_title">Lokaal in afspraaknaam</string>
+    <string name="settings_room_summary">Toont het lokaal op vergrendelschermen die alleen de titel laten zien.</string>
+    <string name="settings_room_off">Lokaal niet toevoegen</string>
+    <string name="settings_room_after">Na de naam: PDO · B1.12</string>
+    <string name="settings_room_before">Voor de naam: B1.12 · PDO</string>
+    <string name="settings_subjects_title">Vakken (bèta)</string>
+    <string name="settings_subjects_summary">Je eigen naam, emoji en kleur</string>
+    <string name="settings_clear_calendar">Agenda wissen</string>
+    <string name="settings_clear_calendar_title">Agenda wissen?</string>
+    <string name="settings_clear_calendar_message">Verwijdert alle lessen die deze app aan je agenda heeft toegevoegd. Je andere agenda\'s blijven onaangeroerd.</string>
+    <string name="settings_clearing_calendar">Agenda wissen…</string>
+    <string name="settings_calendar_cleared">Agenda gewist. Tik op Nu synchroniseren om hem terug te zetten.</string>
+    <string name="settings_calendar_nothing">Er was niets om te wissen.</string>
+    <string name="settings_calendar_footnote">Lessen komen in een aparte agenda \"Eduarte rooster\".</string>
+
+    <string name="settings_section_sync">Achtergrondsynchronisatie &amp; meldingen</string>
+    <string name="settings_auto_sync_title">Automatisch synchroniseren</string>
+    <string name="settings_auto_sync_summary">Ongeveer elke 12 uur.</string>
+    <string name="settings_notifications_title">Meldingen bij roosterwijzigingen</string>
+    <string name="settings_notifications_summary">Instellen in Android-instellingen</string>
+
+    <string name="settings_section_account">Account</string>
+    <string name="settings_save_login_title">Mijn e-mailadres en wachtwoord invullen</string>
+    <string name="settings_save_login_summary">Wordt versleuteld opgeslagen bij de volgende login; uitzetten verwijdert ze.</string>
+    <string name="settings_save_login_toast">Je e-mailadres en wachtwoord worden bij de volgende keer inloggen opgeslagen.</string>
+    <string name="settings_login_log_summary">Waarom het inloggen verloopt. Geen wachtwoorden of codes.</string>
+    <string name="settings_log_out">Uitloggen / ander account</string>
+    <string name="settings_log_out_title">Uitloggen?</string>
+    <string name="settings_log_out_message">Verwijdert je Eduarte-login van deze telefoon. De agenda blijft staan tot je die wist.</string>
+
+    <string name="settings_section_app">App</string>
+    <string name="settings_language_title">Taal</string>
+    <string name="language_system">Systeemtaal volgen</string>
+    <string name="language_english">English</string>
+    <string name="language_dutch">Nederlands</string>
+
+    <string name="settings_section_about">Over</string>
+    <string name="settings_version_title">Versie</string>
+    <string name="settings_version_checking">%1$s · zoeken naar updates…</string>
+    <string name="settings_version_error">%1$s · kon niet op updates controleren (geen verbinding met GitHub)</string>
+    <string name="settings_version_available">Je hebt %1$s. Versie %2$s is beschikbaar.</string>
+    <string name="settings_version_download">Download %1$s</string>
+    <string name="settings_version_latest">%1$s · dit is de nieuwste versie</string>
+    <string name="settings_version_installed">%1$s (geïnstalleerd)</string>
+    <string name="settings_all_versions_title">Alle versies</string>
+    <string name="settings_all_versions_summary">Ook oudere versies</string>
+    <string name="settings_about_footnote">Installeer over deze versie heen om ingelogd te blijven; verwijder de app eerst voor een oudere versie.</string>
+    <string name="settings_auto_sync_off">Automatisch synchroniseren staat uit</string>
+    <string name="settings_auto_sync_default">Synchroniseert automatisch ongeveer elke 12 uur</string>
+
+    <!-- Subjects screen -->
+    <string name="subjects_title">Vakken</string>
+    <string name="subjects_intro">Tik op een vak om naam, emoji of kleur aan te passen.</string>
+    <string name="subjects_empty_title">Nog geen vakken</string>
+    <string name="subjects_empty_message">Je vakken verschijnen hier na een synchronisatie.</string>
+    <string name="subjects_eduarte_name">Eduarte: %1$s</string>
+    <string name="subjects_edit_title">Vak bewerken</string>
+    <string name="subjects_name_helper">Laat leeg om \"%1$s\" te behouden</string>
+    <string name="subjects_emoji_hint">Emoji</string>
+    <string name="subjects_emoji_helper">Optioneel, wordt voor de naam getoond</string>
+    <string name="subjects_color_default">Kleur · Standaard (%1$s)</string>
+    <string name="subjects_color_selected">Kleur · %1$s</string>
+    <string name="subjects_default_color_desc">Standaardkleur</string>
+    <string name="subjects_reset">Origineel herstellen</string>
+    <string name="subjects_remove">Verwijderen</string>
+    <string name="color_blue">Blauw</string>
+    <string name="color_green">Groen</string>
+    <string name="color_red">Rood</string>
+    <string name="color_orange">Oranje</string>
+    <string name="color_purple">Paars</string>
+    <string name="color_cyan">Cyaan</string>
+    <string name="color_pink">Roze</string>
+    <string name="color_brown">Bruin</string>
+    <string name="color_indigo">Indigo</string>
+    <string name="color_light_green">Lichtgroen</string>
+    <string name="color_deep_orange">Donkeroranje</string>
+    <string name="color_blue_grey">Blauwgrijs</string>
+    <string name="color_custom">Aangepast</string>
+
+    <!-- Sync status -->
+    <string name="status_not_logged_in_title">Niet ingelogd</string>
+    <string name="status_not_logged_in_sub">Log in om je rooster te synchroniseren.</string>
+    <string name="status_syncing_title">Synchroniseren…</string>
+    <string name="status_syncing_sub">Je rooster wordt opgehaald uit Eduarte.</string>
+    <string name="status_waiting_title">Synchronisatie starten…</string>
+    <string name="status_waiting_sub">Als je offline bent, start het zodra je weer verbinding hebt.</string>
+    <string name="status_never_title">Nog niet gesynchroniseerd</string>
+    <string name="status_never_sub">Tik op Nu synchroniseren om je agenda te vullen.</string>
+    <string name="status_expired_title">Sessie verlopen</string>
+    <string name="status_expired_sub">Log opnieuw in om te blijven synchroniseren.</string>
+    <string name="status_failed_title">Laatste synchronisatie mislukt</string>
+    <string name="status_failed_sub">Geprobeerd %1$s.</string>
+    <string name="status_stale_title">Mogelijk verouderd</string>
+    <string name="status_stale_sub">Laatst gesynchroniseerd %1$s.</string>
+    <string name="status_ok_title">Bijgewerkt</string>
+    <string name="status_ok_sub">Gesynchroniseerd %1$s.</string>
+    <string name="status_compact_ok">Bijgewerkt · %1$s</string>
+    <string name="status_compact_stale">Mogelijk verouderd · %1$s</string>
+    <string name="status_compact_failed">Laatste synchronisatie mislukt · %1$s</string>
+    <string name="status_compact_login">Opnieuw inloggen nodig</string>
+    <string name="ago_just_now">zojuist</string>
+    <string name="ago_minutes">%1$d min geleden</string>
+    <string name="ago_one_hour">1 uur geleden</string>
+    <string name="ago_hours">%1$d uur geleden</string>
+    <string name="ago_yesterday">gisteren</string>
+    <string name="ago_days">%1$d dagen geleden</string>
+    <string name="coverage_today_only">Alleen vandaag</string>
+    <string name="coverage_until">Vandaag t/m %1$s</string>
+    <string name="coverage_next_today_only">Volgende synchronisatie dekt alleen vandaag</string>
+    <string name="coverage_next_until">Volgende synchronisatie dekt vandaag t/m %1$s</string>
+    <string name="next_sync_soon">Volgende automatische synchronisatie binnenkort</string>
+    <string name="next_sync_today">Volgende automatische synchronisatie rond %1$s</string>
+    <string name="next_sync_tomorrow">Volgende automatische synchronisatie morgen rond %1$s</string>
+    <string name="next_sync_day">Volgende automatische synchronisatie op %1$s rond %2$s</string>
+
+    <!-- Portal screens -->
+    <string name="portal_read_error_title">Kon Eduarte niet lezen</string>
+    <string name="portal_pull_retry">%1$s\n\nTrek omlaag om opnieuw te proberen.</string>
+    <string name="portal_reading_title">Eduarte laden…</string>
+    <string name="portal_reading_message">Dit duurt een paar seconden.</string>
+    <string name="portal_update_error_prefix">Kon niet bijwerken.</string>
+    <string name="portal_error_details">%1$s\n\nDetails: %2$s</string>
+    <string name="portal_problem_network">Kon Eduarte niet bereiken. Controleer je internetverbinding.</string>
+    <string name="portal_problem_format">De pagina van Eduarte zag er anders uit dan verwacht en kon niet worden gelezen.</string>
+    <string name="portal_problem_generic">Er ging iets mis bij het lezen van Eduarte.</string>
+    <string name="portal_reading_info">je Eduarte-gegevens</string>
+
+    <!-- Presence / Attendance -->
+    <string name="presence_title">Presentie</string>
+    <string name="presence_reading_subjects">Per vak laden…</string>
+    <string name="presence_reading_subjects_progress">Per vak laden… %1$d/%2$d</string>
+    <string name="presence_not_read">Nog niet gelezen</string>
+    <string name="presence_no_lessons">Geen lessen geregistreerd</string>
+    <string name="presence_hours_present">%1$s aanwezig</string>
+    <string name="presence_hours_unknown">Aanwezige uren onbekend</string>
+    <string name="presence_hours_absent">%1$s afwezig</string>
+    <string name="presence_hour_one">1 uur</string>
+    <string name="presence_hour_many">%1$s uur</string>
+    <string name="presence_level_good">Op schema</string>
+    <string name="presence_level_warning">Onder 90%</string>
+    <string name="presence_level_low">Onder 80%</string>
+    <string name="presence_period_school_year">Schooljaar</string>
+    <string name="presence_period_this_month">Deze maand</string>
+    <string name="presence_period_last_month">Vorige maand</string>
+    <string name="presence_period_this_week">Deze week</string>
+    <string name="presence_period_last_week">Vorige week</string>
+    <string name="presence_phrase_school_year">dit schooljaar</string>
+    <string name="presence_phrase_this_month">deze maand</string>
+    <string name="presence_phrase_last_month">vorige maand</string>
+    <string name="presence_phrase_this_week">deze week</string>
+    <string name="presence_phrase_last_week">vorige week</string>
+    <string name="presence_section_absence">Absentie</string>
+    <string name="presence_excused">Geoorloofd</string>
+    <string name="presence_unexcused">Ongeoorloofd</string>
+    <string name="presence_report_one">1 melding</string>
+    <string name="presence_report_many">%1$d meldingen</string>
+    <string name="presence_section_per_subject">Per vak</string>
+    <string name="presence_subjects_failed">Kon niet per vak laden. Trek omlaag om opnieuw te proberen.</string>
+    <string name="presence_subjects_not_read">Nog niet gelezen. Trek omlaag om per vak te laden.</string>
+    <string name="presence_subjects_partial">%1$d van %2$d vakken gelezen voor de tijdslimiet. Trek omlaag om opnieuw te proberen.</string>
+    <string name="presence_subjects_empty">Geen vak heeft geregistreerde lessen %1$s.</string>
+    <string name="presence_subjects_footnote">Vakken zonder geregistreerde lessen worden weggelaten.</string>
+    <string name="presence_percent_present">%1$s aanwezig</string>
+    <string name="presence_percent_unknown">percentage onbekend</string>
+    <string name="presence_section_recent">Recente lessen</string>
+    <string name="presence_recent_loading">Recente lessen laden…</string>
+    <string name="presence_recent_updating">Recente lessen bijwerken…</string>
+    <string name="presence_recent_failed">Kon recente lessen niet laden. Trek omlaag om opnieuw te proberen.</string>
+    <string name="presence_recent_empty">Geen lessen in de afgelopen vier weken.</string>
+    <string name="presence_show_fewer">Minder dagen tonen</string>
+    <string name="presence_show_all">Alle %1$d dagen tonen</string>
+    <string name="presence_lesson_fallback">Les</string>
+    <string name="presence_status_present">Aanwezig</string>
+    <string name="presence_status_authorized">Geoorloofd</string>
+    <string name="presence_status_unauthorized">Ongeoorloofd</string>
+    <string name="presence_status_absent">Afwezig</string>
+    <string name="presence_status_na">N.v.t.</string>
+    <string name="presence_empty_error">Kon je presentie niet laden</string>
+    <string name="presence_empty_loading">Presentie laden…</string>
+
+    <!-- Dossier, Documents, Courses, Groups, Study -->
+    <string name="dossier_title">Dossier</string>
+    <string name="dossier_empty_title">Niets in je dossier</string>
+    <string name="dossier_empty_message">Notities van gesprekken met je mentor verschijnen hier.</string>
+    <string name="dossier_by">door %1$s</string>
+
+    <string name="documents_title">Documenten</string>
+    <string name="documents_empty_title">Geen documenten</string>
+    <string name="documents_empty_message">Brieven en formulieren van school verschijnen hier.</string>
+    <string name="documents_footnote">Geopend met je Eduarte-login, in je pdf-app.</string>
+    <string name="documents_opening">%1$s openen…</string>
+    <string name="documents_missing">Dit document staat niet meer op Eduarte.</string>
+    <string name="documents_open_error">Kon het document niet openen.</string>
+    <string name="documents_no_viewer">Geen app gevonden om dit document te openen.</string>
+
+    <string name="courses_title">Vakken</string>
+    <string name="courses_empty_title">Geen vakken</string>
+    <string name="courses_empty_message">Eduarte toont geen actieve vakken voor jou.</string>
+    <string name="courses_since">Sinds %1$s</string>
+    <string name="courses_until">Tot %1$s</string>
+
+    <string name="groups_title">Groepen</string>
+    <string name="groups_empty_title">Geen groepen</string>
+    <string name="groups_empty_message">Eduarte toont geen groepen voor jou.</string>
+    <string name="groups_student_one">1 student</string>
+    <string name="groups_student_many">%1$d studenten</string>
+
+    <string name="study_title">Studie</string>
+    <string name="study_empty_title">Geen opleidingen</string>
+    <string name="study_empty_message">Eduarte toont geen opleidingen voor jou.</string>
+    <string name="study_section_programmes">Opleidingen</string>
+    <string name="study_section_points">Studiepunten</string>
+    <string name="study_points_achieved">%1$s behaald</string>
+    <string name="study_points_provisional">%1$s voorlopig</string>
+    <string name="study_points_not_achieved">%1$s niet behaald</string>
+    <string name="study_result">Resultaat %1$s</string>
+    <string name="study_points_footnote">Studiepunten (SP): behaald / totaal.</string>
+    <string name="study_level">Niveau %1$d</string>
+    <string name="study_crebo">Crebo %1$s</string>
+
+    <!-- Sync worker, problems, changes & notifications -->
+    <string name="sync_no_calendar_access">Niet gesynchroniseerd: Eduarte Sync heeft geen toegang tot je agenda. Open de app om dit toe te staan.</string>
+    <string name="sync_login_needed_report">Niet gesynchroniseerd: inloggen nodig. %1$s</string>
+    <string name="sync_retrying_report">Nog niet gesynchroniseerd, probeert het binnenkort opnieuw. %1$s</string>
+    <string name="sync_done_report">%1$d lessen gesynchroniseerd t/m %2$d/%3$d: %4$s</string>
+    <string name="sync_failed_report">Niet gesynchroniseerd. %1$s</string>
+    <string name="sync_auth_toast_number">Open de Authenticator en tik op %1$s om door te gaan met synchroniseren</string>
+    <string name="sync_auth_toast_generic">Keur de aanmelding goed in de Authenticator om door te gaan</string>
+
+    <string name="sync_problem_network">Kon Eduarte niet bereiken. Controleer je internetverbinding. Je agenda is niet gewijzigd.</string>
+    <string name="sync_problem_signin">De aanmeldpagina van Microsoft gaf een fout, vaak \"probeer het later opnieuw\". Je agenda is niet gewijzigd.</string>
+    <string name="sync_problem_timeout">Eduarte reageerde niet op tijd. Probeer het later opnieuw. Je agenda is niet gewijzigd.</string>
+    <string name="sync_problem_format">De roosterpagina van Eduarte zag er anders uit dan verwacht, dus je agenda is niet gewijzigd.</string>
+    <string name="sync_problem_generic">Er ging iets mis tijdens het synchroniseren. Je agenda is niet gewijzigd.</string>
+    <string name="sync_problem_cal_perm">Kon niet naar je agenda schrijven: Eduarte Sync heeft geen agendatoegang. Open de app om dit toe te staan.</string>
+    <string name="sync_problem_cal_write">Kon niet naar je agenda schrijven. Probeer het later opnieuw; wis de agenda in de instellingen als dit blijft gebeuren.</string>
+
+    <string name="changes_none">geen wijzigingen</string>
+    <string name="changes_added">%1$d toegevoegd</string>
+    <string name="changes_removed">%1$d verwijderd</string>
+    <string name="changes_moved">%1$d verplaatst</string>
+    <string name="changes_cancelled">%1$d uitgevallen</string>
+    <string name="changes_changed">%1$d gewijzigd</string>
+    <string name="changes_is_cancelled">%1$s is uitgevallen</string>
+    <string name="changes_no_longer_cancelled">%1$s gaat weer door</string>
+    <string name="changes_room_changed">%1$s: lokaal %2$s → %3$s</string>
+    <string name="changes_room_none">geen</string>
+
+    <string name="notif_login_title">Log opnieuw in bij Eduarte</string>
+    <string name="notif_login_tap">%1$s Tik om in te loggen, je rooster synchroniseert direct daarna.</string>
+    <string name="notif_login_rejected">Microsoft zei dat het opgeslagen wachtwoord niet klopt en vult het niet meer in. Log een keer in met je huidige wachtwoord.</string>
+    <string name="notif_login_password_saved">Microsoft vroeg om je wachtwoord en het opgeslagen wachtwoord werkte niet (of er is nog niets opgeslagen).</string>
+    <string name="notif_login_password_off">Microsoft vraagt opnieuw om je wachtwoord. Zet \"Mijn e-mailadres en wachtwoord invullen\" aan in de instellingen om het automatisch in te vullen.</string>
+    <string name="notif_login_authenticator">Microsoft wil dat je de aanmelding goedkeurt in de Authenticator.</string>
+    <string name="notif_login_error">Microsoft toonde een fout tijdens het inloggen.</string>
+    <string name="notif_login_expired">Je Eduarte-sessie is verlopen.</string>
+    <string name="notif_failed_title">Rooster niet gesynchroniseerd</string>
+    <string name="notif_approve_reading_schedule">je rooster</string>
+    <string name="notif_approve_title_number">Tik op %1$s in de Authenticator</string>
+    <string name="notif_approve_title_generic">Keur de aanmelding goed in de Authenticator</string>
+    <string name="notif_approve_text">Microsoft wil bevestigen dat jij het bent voordat Eduarte Sync %1$s kan lezen. Het gaat vanzelf verder zodra je goedkeurt.</string>
+    <string name="notif_syncing_title">Rooster synchroniseren</string>
+    <string name="notif_changes_title">Rooster gewijzigd: %1$s</string>
+    <string name="notif_changes_more">en nog %1$d meer</string>
+    <string name="notif_changes_ignore">Negeren</string>
+    <string name="notif_muted_ok">Wijzigingsmeldingen staan uit. Zet ze weer aan in Android-instellingen: Apps &gt; Eduarte Sync &gt; Meldingen &gt; Roosterwijzigingen.</string>
+    <string name="notif_muted_denied">Android stond dempen hier niet toe. Zet ze uit in Android-instellingen: Apps &gt; Eduarte Sync &gt; Meldingen &gt; Roosterwijzigingen.</string>
+    <string name="channel_problems_name">Synchronisatieproblemen</string>
+    <string name="channel_problems_desc">Sessie verlopen of het rooster kon niet worden gesynchroniseerd</string>
+    <string name="channel_changes_name">Roosterwijzigingen</string>
+    <string name="channel_changes_desc">Wat er is veranderd in je rooster na een synchronisatie</string>
+    <string name="channel_signin_name">Aanmelding goedkeuren</string>
+    <string name="channel_signin_desc">Wanneer een gestarte synchronisatie goedkeuring in de Authenticator nodig heeft</string>
+    <string name="channel_syncing_name">Synchroniseren</string>
+    <string name="channel_syncing_desc">Alleen op oudere Android-versies tijdens een handmatige synchronisatie</string>
+
+    <!-- Lessons widget -->
+    <string name="widget_name">Lessen</string>
+    <string name="widget_description">Je volgende lessen uit de Eduarte-agenda</string>
+    <string name="widget_title">Lessen</string>
+    <string name="widget_today">Vandaag</string>
+    <string name="widget_tomorrow">Morgen</string>
+    <string name="widget_now">Nu</string>
+    <string name="widget_synced">Bijgewerkt %1$s</string>
+    <string name="widget_not_synced">Nog niet gesynchroniseerd</string>
+    <string name="widget_sync_now">Nu synchroniseren</string>
+    <string name="widget_syncing">Rooster synchroniseren…</string>
+    <string name="widget_no_lessons">Geen aankomende lessen</string>
+    <string name="widget_open_app">Open Eduarte Sync om je rooster in te stellen</string>
+    <string name="widget_no_calendar_app">Geen agenda-app gevonden om deze les te openen</string>
+</resources>

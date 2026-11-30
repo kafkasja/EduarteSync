@@ -17,7 +17,7 @@ import dev.eduartesync.ui.stateColor
 import java.time.LocalDate
 
 /**
- * The sync status as a small icon in the Rooster tab's top bar: a check when up to date, a
+ * The sync status as a small icon in the Schedule tab's top bar: a check when up to date, a
  * spinner while syncing, a clock when it may be out of date, an alert when it failed or needs a
  * login. It takes no room of its own; tapping it shows the full status, like the settings page,
  * with what to do next.
@@ -41,12 +41,14 @@ class StatusIcon(
     fun show(work: SyncWork) {
         val now = System.currentTimeMillis()
         val summary = SyncStatus.summarize(
+            context = context,
             loggedIn = SessionManager.isLoggedIn(context),
             lastSyncAt = settings.lastSyncAt,
             lastResult = settings.lastSyncResult,
             running = work.running,
             waiting = work.waiting,
             now = now,
+            outcome = settings.lastSyncOutcome,
         ).also { summary = it }
 
         val busy = summary.state == SyncState.SYNCING || summary.state == SyncState.WAITING
@@ -61,7 +63,10 @@ class StatusIcon(
             },
         )
         icon.imageTintList = ColorStateList.valueOf(context.getColor(stateColor(summary.state)))
-        button.contentDescription = "Sync status: ${SyncStatus.compact(summary, settings.lastSyncAt, now)}. Tap for details"
+        button.contentDescription = context.getString(
+            R.string.rooster_status_a11y,
+            SyncStatus.compact(context, summary, settings.lastSyncAt, now),
+        )
     }
 
     /** Headline, explanation, which days are covered and the last result, with what to do next. */
@@ -70,16 +75,18 @@ class StatusIcon(
         val today = LocalDate.now(Config.ZONE)
         val message = listOfNotNull(
             summary.subline,
-            SyncStatus.coverage(settings.syncedUntil, settings.range.lastDay(today), today),
+            SyncStatus.coverage(context, settings.syncedUntil, settings.range.lastDay(today), today),
             settings.lastSyncResult?.takeIf { it.isNotBlank() },
         ).joinToString("\n\n")
         val logIn = summary.action == StatusAction.LOG_IN
         MaterialAlertDialogBuilder(context)
             .setTitle(summary.headline)
             .setMessage(message)
-            .setPositiveButton(if (logIn) "Log in" else "Sync now") { _, _ -> if (logIn) onLogIn() else onSync() }
-            .setNeutralButton("Settings") { _, _ -> onSettings() }
-            .setNegativeButton("Close", null)
+            .setPositiveButton(if (logIn) R.string.common_log_in else R.string.common_sync_now) { _, _ ->
+                if (logIn) onLogIn() else onSync()
+            }
+            .setNeutralButton(R.string.common_settings) { _, _ -> onSettings() }
+            .setNegativeButton(R.string.common_close, null)
             .show()
     }
 }

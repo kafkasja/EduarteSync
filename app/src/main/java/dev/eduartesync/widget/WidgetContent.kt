@@ -64,17 +64,33 @@ fun nextRefreshAt(content: WidgetContent, now: Long, zone: ZoneId): Long {
 }
 
 /** Header for [date]: [todayText], [tomorrowText] (from strings.xml) or e.g. "Monday 10 Nov". */
-fun dayHeader(date: LocalDate, today: LocalDate, todayText: String, tomorrowText: String): String = when (date) {
+fun dayHeader(
+    date: LocalDate,
+    today: LocalDate,
+    todayText: String,
+    tomorrowText: String,
+    locale: Locale = Locale.ENGLISH,
+): String = when (date) {
     today -> todayText
     today.plusDays(1) -> tomorrowText
-    else -> date.format(DAY_FORMAT)
+    else -> date.format(DateTimeFormatter.ofPattern("EEEE d MMM", locale))
+        .replaceFirstChar { it.titlecase(locale) }
 }
 
 /** "14:05" for a sync today, "7 Nov" for an older one, null if it never synced. */
-fun syncedWhen(lastSyncAt: Long, now: Long, zone: ZoneId): String? {
+fun syncedWhen(
+    lastSyncAt: Long,
+    now: Long,
+    zone: ZoneId,
+    locale: Locale = Locale.ENGLISH,
+): String? {
     if (lastSyncAt <= 0) return null
     val at = Instant.ofEpochMilli(lastSyncAt).atZone(zone)
-    return if (at.toLocalDate() == dateOf(now, zone)) at.format(TIME_FORMAT) else at.format(SHORT_DATE_FORMAT)
+    return if (at.toLocalDate() == dateOf(now, zone)) {
+        at.format(TIME_FORMAT)
+    } else {
+        at.format(DateTimeFormatter.ofPattern("d MMM", locale))
+    }
 }
 
 /** "08:30 – 10:00", plus " · B1.12" when there is a room. */

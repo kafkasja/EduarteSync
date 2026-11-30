@@ -1,6 +1,5 @@
 package dev.eduartesync.ui.grades
 
-import dev.eduartesync.ui.LoadingLine
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -14,13 +13,14 @@ import dev.eduartesync.grades.GradesStore
 import dev.eduartesync.grades.gradesFetcher
 import dev.eduartesync.grades.groupBySubject
 import dev.eduartesync.grades.recentGrades
+import dev.eduartesync.ui.LoadingLine
 import dev.eduartesync.ui.MainActivity
 import dev.eduartesync.ui.updatedText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
- * Cijfers tab: the grades of the last fetch (kept, so they show offline), newest first and per
+ * Grades tab: the grades of the last fetch (kept, so they show offline), newest first and per
  * subject. Pull down to fetch again; opening the tab fetches when the last fetch is old.
  */
 class GradesFragment : Fragment(R.layout.fragment_grades) {
@@ -75,7 +75,8 @@ class GradesFragment : Fragment(R.layout.fragment_grades) {
             } catch (e: Exception) {
                 // Keep showing the last grades; only say something when the user pulled.
                 if (userAsked) {
-                    Snackbar.make(requireView(), "Couldn't get your cijfers. ${e.message.orEmpty()}".trim(), Snackbar.LENGTH_LONG)
+                    val message = "${getString(R.string.grades_fetch_error)} ${e.message.orEmpty()}".trim()
+                    Snackbar.make(requireView(), message, Snackbar.LENGTH_LONG)
                         .setAnchorView(requireActivity().findViewById(R.id.bottomNav))
                         .show()
                 }
@@ -88,6 +89,7 @@ class GradesFragment : Fragment(R.layout.fragment_grades) {
 
     private fun render() {
         val view = view ?: return
+        val context = requireContext()
         val stored = store.load()
         val grades = stored?.grades.orEmpty()
         val inflater = layoutInflater
@@ -95,7 +97,7 @@ class GradesFragment : Fragment(R.layout.fragment_grades) {
         // Under the tab's title, like on the portal screens; only this tab's while it shows.
         if (!isHidden) {
             (requireActivity() as MainActivity).setToolbarSubtitle(
-                stored?.takeIf { grades.isNotEmpty() }?.let { updatedText(it.fetchedAt, System.currentTimeMillis()) },
+                stored?.takeIf { grades.isNotEmpty() }?.let { updatedText(context, it.fetchedAt, System.currentTimeMillis()) },
             )
         }
 
@@ -124,10 +126,9 @@ class GradesFragment : Fragment(R.layout.fragment_grades) {
 
     private fun showEmpty(view: View, empty: Boolean, fetched: Boolean) {
         val (title, message) = when {
-            notAvailable -> "Not available yet" to
-                "Viewing your cijfers in the app is coming in a future version. Your rooster keeps syncing as usual."
-            fetched -> "No cijfers yet" to "Your school hasn't posted any grades yet."
-            else -> "Getting your cijfers…" to "Pull down to try again."
+            notAvailable -> getString(R.string.grades_not_available_title) to getString(R.string.grades_not_available_message)
+            fetched -> getString(R.string.grades_empty_title) to getString(R.string.grades_empty_message)
+            else -> getString(R.string.grades_loading_title) to getString(R.string.grades_loading_message)
         }
         view.findViewById<TextView>(R.id.emptyTitle).text = title
         view.findViewById<TextView>(R.id.emptyMessage).text = message

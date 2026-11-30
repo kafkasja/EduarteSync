@@ -1,5 +1,6 @@
 package dev.eduartesync.ui
 
+import android.content.Context
 import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.ColorRes
@@ -20,7 +21,7 @@ fun AppCompatActivity.prepareScreen() {
     enableEdgeToEdge()
 }
 
-/** Color of the status dot on the settings page and the status icon on the Rooster tab. */
+/** Color of the status dot on the settings page and the status icon on the Schedule tab. */
 @ColorRes
 fun stateColor(state: SyncState): Int = when (state) {
     SyncState.OK -> R.color.state_ok
@@ -51,7 +52,7 @@ fun AppCompatActivity.setUpScreen(title: String) {
     findViewById<MaterialToolbar>(R.id.toolbar).apply {
         this.title = title
         setNavigationIcon(R.drawable.ic_arrow_back)
-        setNavigationContentDescription("Back")
+        setNavigationContentDescription(R.string.common_back)
         setNavigationOnClickListener { finish() }
     }
 }
@@ -62,7 +63,10 @@ fun AppCompatActivity.setUpScreen(title: String) {
  */
 fun AppCompatActivity.showUpdated(fetchedAt: Long?) {
     findViewById<MaterialToolbar>(R.id.toolbar).subtitle =
-        fetchedAt?.let { updatedText(it, System.currentTimeMillis()) }
+        fetchedAt?.let { updatedText(this, it, System.currentTimeMillis()) }
 }
+
+fun updatedText(context: Context, fetchedAt: Long, now: Long): String =
+    context.getString(R.string.common_updated, SyncStatus.ago(context, fetchedAt, now))
 
 fun updatedText(fetchedAt: Long, now: Long): String = "Updated ${SyncStatus.ago(fetchedAt, now)}"

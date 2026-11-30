@@ -3,14 +3,418 @@
     <string name="app_name">Eduarte Sync</string>
     <string name="login_title">Log in to Eduarte</string>
 
-    <!-- Main screen tabs: Dutch school words, as in Eduarte itself -->
-    <string name="tab_rooster">Rooster</string>
-    <string name="tab_cijfers">Cijfers</string>
-    <string name="tab_meer">Meer</string>
+    <!-- Common -->
+    <string name="common_back">Back</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_close">Close</string>
+    <string name="common_save">Save</string>
+    <string name="common_yes">Yes</string>
+    <string name="common_copy">Copy</string>
+    <string name="common_copied">Copied</string>
+    <string name="common_clear">Clear</string>
+    <string name="common_details">Details</string>
+    <string name="common_settings">Settings</string>
+    <string name="common_log_in">Log in</string>
+    <string name="common_sync_now">Sync now</string>
+    <string name="common_syncing">Syncing…</string>
+    <string name="common_on">On</string>
+    <string name="common_off">Off</string>
+    <string name="common_updated">Updated %1$s</string>
+    <string name="common_expanded">expanded</string>
+    <string name="common_collapsed">collapsed</string>
+
+    <!-- Main screen tabs -->
+    <string name="tab_rooster">Schedule</string>
+    <string name="tab_cijfers">Grades</string>
+    <string name="tab_meer">More</string>
+
+    <!-- Schedule tab -->
+    <string name="rooster_prev_week">Previous week</string>
+    <string name="rooster_next_week">Next week</string>
+    <string name="rooster_go_to_today">%1$s. Go to today</string>
+    <string name="rooster_today">Today</string>
+    <string name="rooster_tomorrow">Tomorrow</string>
+    <string name="rooster_yesterday">Yesterday</string>
+    <string name="rooster_lesson_one">1 lesson</string>
+    <string name="rooster_lesson_many">%1$d lessons</string>
+    <string name="rooster_cancelled_count">(%1$d cancelled)</string>
+    <string name="rooster_week">Week %1$d</string>
+    <string name="rooster_week_hours">Week %1$d · %2$s h</string>
+    <string name="rooster_duration_min">%1$d min</string>
+    <string name="rooster_duration_h">%1$d h</string>
+    <string name="rooster_duration_h_min">%1$d h %2$d min</string>
+    <string name="rooster_now_at">Now %1$s</string>
+    <string name="rooster_now">Now</string>
+    <string name="rooster_cancelled">Cancelled</string>
+    <string name="rooster_free_now">Free now · until %1$s</string>
+    <string name="rooster_free_duration">Free · %1$s</string>
+    <string name="rooster_a11y_time_range">%1$s to %2$s</string>
+    <string name="rooster_a11y_room">room %1$s</string>
+    <string name="rooster_a11y_cancelled">cancelled</string>
+    <string name="rooster_a11y_now">now</string>
+    <string name="rooster_a11y_today">, today</string>
+    <string name="rooster_empty_no_access_title">Calendar access needed</string>
+    <string name="rooster_empty_no_access_message">Your schedule is kept in a calendar on this phone. Allow access to see it here.</string>
+    <string name="rooster_empty_no_access_action">Allow access</string>
+    <string name="rooster_empty_not_synced_title">Not synced yet</string>
+    <string name="rooster_empty_not_synced_message">Pull down to get your schedule from Eduarte.</string>
+    <string name="rooster_empty_not_far_title">Not synced this far ahead</string>
+    <string name="rooster_empty_not_far_message">Change the range in settings to see more weeks.</string>
+    <string name="rooster_empty_not_far_action">Open settings</string>
+    <string name="rooster_empty_no_lessons_title">No lessons</string>
+    <string name="rooster_empty_no_lessons_past">There were no lessons on this day.</string>
+    <string name="rooster_empty_no_lessons_future">Nothing on your schedule. Enjoy the free day.</string>
+    <string name="rooster_status_a11y">Sync status: %1$s. Tap for details</string>
+
+    <!-- Lesson details sheet -->
+    <string name="lesson_room">Room %1$s</string>
+    <string name="lesson_group">Group %1$s</string>
+    <string name="lesson_rename">Rename</string>
+    <string name="lesson_calendar">Calendar</string>
+    <string name="lesson_open_calendar_desc">Open in calendar</string>
+    <string name="lesson_rename_title">Rename lesson</string>
+    <string name="lesson_rename_unavailable">This lesson can\'t be renamed. Sync once and try again.</string>
+    <string name="lesson_name_hint">Name in calendar</string>
+    <string name="lesson_name_helper_same">Leave empty to use \"%1$s\".</string>
+    <string name="lesson_name_helper_short">Eduarte calls it \"%1$s\". Leave empty to use \"%2$s\".</string>
+    <string name="lesson_renaming_toast">Renaming in your calendar…</string>
+
+    <!-- Grades tab -->
+    <string name="grades_recent">Recent</string>
+    <string name="grades_per_subject">Per subject</string>
+    <string name="grades_fetch_error">Couldn\'t get your grades.</string>
+    <string name="grades_not_available_title">Not available yet</string>
+    <string name="grades_not_available_message">Viewing your grades in the app is coming in a future version. Your schedule keeps syncing as usual.</string>
+    <string name="grades_empty_title">No grades yet</string>
+    <string name="grades_empty_message">Your school hasn\'t posted any grades yet.</string>
+    <string name="grades_loading_title">Getting your grades…</string>
+    <string name="grades_loading_message">Pull down to try again.</string>
+    <string name="grades_count_one">1 grade</string>
+    <string name="grades_count_many">%1$d grades</string>
+    <string name="grades_average_a11y">Average %1$s</string>
+    <string name="grades_subject_a11y_avg">, average %1$s</string>
+
+    <!-- More tab -->
+    <string name="more_section_eduarte">Eduarte</string>
+    <string name="more_section_schedule">Schedule</string>
+    <string name="more_section_app">App</string>
+    <string name="more_attendance">Attendance</string>
+    <string name="more_attendance_default">Your attendance, also per subject</string>
+    <string name="more_attendance_summary">%1$s present %2$s</string>
+    <string name="more_study">Study</string>
+    <string name="more_study_summary">Your programmes and study points</string>
+    <string name="more_courses">Subjects</string>
+    <string name="more_courses_summary">Subjects and their codes</string>
+    <string name="more_groups">Classes &amp; groups</string>
+    <string name="more_groups_summary">Your classes and who is in them</string>
+    <string name="more_dossier">Mentor notes</string>
+    <string name="more_dossier_summary">Notes from talks with your mentor</string>
+    <string name="more_documents">Documents</string>
+    <string name="more_documents_summary">Letters and forms from school</string>
+    <string name="more_open_browser">Open Eduarte in browser</string>
+    <string name="more_custom_subjects">Calendar subjects</string>
+    <string name="more_custom_subjects_summary">Your own name, emoji and color per subject</string>
+    <string name="more_settings_summary">Sync, notifications, language, login</string>
+    <string name="more_login_log">Login log</string>
+    <string name="more_login_log_summary">What happened during recent logins</string>
+    <string name="more_about">About</string>
+    <string name="more_about_version">Version %1$s</string>
+    <string name="about_message">Version %1$s\n\nCopies your Talnet Eduarte schedule into a calendar on your phone. An unofficial app, not made by Eduarte or your school. No server, no analytics, no ads.</string>
+    <string name="about_source">Source code</string>
+
+    <!-- Login & login log -->
+    <string name="login_remember">Remember my email and password, encrypted on this phone</string>
+    <string name="login_done_toast">Logged in, syncing your schedule…</string>
+    <string name="login_log_empty">Nothing logged yet.</string>
+
+    <!-- Settings -->
+    <string name="settings_section_calendar">Calendar</string>
+    <string name="settings_range_title">How far ahead</string>
+    <string name="settings_range_today">Today only</string>
+    <string name="settings_range_this_week">Rest of this week</string>
+    <string name="settings_range_next_week">Through next week</string>
+    <string name="settings_range_max">As far as possible (8 weeks)</string>
+    <string name="settings_short_names_title">Short lesson names</string>
+    <string name="settings_short_names_summary">Testing-Advanced becomes Testing, so the room still fits on lock screens.</string>
+    <string name="settings_room_title">Room in the event name</string>
+    <string name="settings_room_summary">Shows the room on lock screens that only show the name.</string>
+    <string name="settings_room_off">Don\'t add the room</string>
+    <string name="settings_room_after">After the name: PDO · B1.12</string>
+    <string name="settings_room_before">Before the name: B1.12 · PDO</string>
+    <string name="settings_subjects_title">Subjects (beta)</string>
+    <string name="settings_subjects_summary">Your own name, emoji and color</string>
+    <string name="settings_clear_calendar">Clear calendar</string>
+    <string name="settings_clear_calendar_title">Clear calendar?</string>
+    <string name="settings_clear_calendar_message">Removes all lessons this app added to your calendar. Your other calendars are not touched.</string>
+    <string name="settings_clearing_calendar">Clearing calendar…</string>
+    <string name="settings_calendar_cleared">Calendar cleared. Tap Sync now to get it back.</string>
+    <string name="settings_calendar_nothing">There was nothing to clear.</string>
+    <string name="settings_calendar_footnote">Lessons go into a separate \"Eduarte rooster\" calendar.</string>
+
+    <string name="settings_section_sync">Background sync &amp; notifications</string>
+    <string name="settings_auto_sync_title">Sync automatically</string>
+    <string name="settings_auto_sync_summary">About every 12 hours.</string>
+    <string name="settings_notifications_title">Schedule change notifications</string>
+    <string name="settings_notifications_summary">Set in Android settings</string>
+
+    <string name="settings_section_account">Account</string>
+    <string name="settings_save_login_title">Fill in my email and password</string>
+    <string name="settings_save_login_summary">Saved encrypted at your next login; off deletes them.</string>
+    <string name="settings_save_login_toast">Your email and password are saved the next time you log in.</string>
+    <string name="settings_login_log_summary">Why the login expires. No passwords or codes.</string>
+    <string name="settings_log_out">Log out / switch account</string>
+    <string name="settings_log_out_title">Log out?</string>
+    <string name="settings_log_out_message">Removes your Eduarte login from this phone. The calendar stays until you clear it.</string>
+
+    <string name="settings_section_app">App</string>
+    <string name="settings_language_title">Language</string>
+    <string name="language_system">Follow system</string>
+    <string name="language_english">English</string>
+    <string name="language_dutch">Nederlands</string>
+
+    <string name="settings_section_about">About</string>
+    <string name="settings_version_title">Version</string>
+    <string name="settings_version_checking">%1$s · checking for updates…</string>
+    <string name="settings_version_error">%1$s · couldn\'t check for updates (no connection to GitHub)</string>
+    <string name="settings_version_available">You have %1$s. Version %2$s is available.</string>
+    <string name="settings_version_download">Download %1$s</string>
+    <string name="settings_version_latest">%1$s · this is the newest version</string>
+    <string name="settings_version_installed">%1$s (installed)</string>
+    <string name="settings_all_versions_title">All versions</string>
+    <string name="settings_all_versions_summary">Also older releases</string>
+    <string name="settings_about_footnote">Install over this version to keep your login; uninstall first for an older one.</string>
+    <string name="settings_auto_sync_off">Automatic sync is off</string>
+    <string name="settings_auto_sync_default">Syncs automatically about every 12 hours</string>
+
+    <!-- Subjects screen -->
+    <string name="subjects_title">Subjects</string>
+    <string name="subjects_intro">Tap a subject to change its name, emoji or color.</string>
+    <string name="subjects_empty_title">No subjects yet</string>
+    <string name="subjects_empty_message">Your subjects show up here after a sync.</string>
+    <string name="subjects_eduarte_name">Eduarte: %1$s</string>
+    <string name="subjects_edit_title">Edit subject</string>
+    <string name="subjects_name_helper">Leave empty to keep \"%1$s\"</string>
+    <string name="subjects_emoji_hint">Emoji</string>
+    <string name="subjects_emoji_helper">Optional, shown before the name</string>
+    <string name="subjects_color_default">Color · Default (%1$s)</string>
+    <string name="subjects_color_selected">Color · %1$s</string>
+    <string name="subjects_default_color_desc">Default color</string>
+    <string name="subjects_reset">Reset to original</string>
+    <string name="subjects_remove">Remove</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_green">Green</string>
+    <string name="color_red">Red</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_purple">Purple</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_brown">Brown</string>
+    <string name="color_indigo">Indigo</string>
+    <string name="color_light_green">Light green</string>
+    <string name="color_deep_orange">Deep orange</string>
+    <string name="color_blue_grey">Blue grey</string>
+    <string name="color_custom">Custom</string>
+
+    <!-- Sync status -->
+    <string name="status_not_logged_in_title">Not logged in</string>
+    <string name="status_not_logged_in_sub">Log in to sync your schedule.</string>
+    <string name="status_syncing_title">Syncing…</string>
+    <string name="status_syncing_sub">Getting your schedule from Eduarte.</string>
+    <string name="status_waiting_title">Starting sync…</string>
+    <string name="status_waiting_sub">If you\'re offline, it starts once you\'re back online.</string>
+    <string name="status_never_title">Not synced yet</string>
+    <string name="status_never_sub">Tap Sync now to fill your calendar.</string>
+    <string name="status_expired_title">Login expired</string>
+    <string name="status_expired_sub">Log in again to keep syncing.</string>
+    <string name="status_failed_title">Last sync failed</string>
+    <string name="status_failed_sub">Tried %1$s.</string>
+    <string name="status_stale_title">Might be out of date</string>
+    <string name="status_stale_sub">Last synced %1$s.</string>
+    <string name="status_ok_title">Up to date</string>
+    <string name="status_ok_sub">Synced %1$s.</string>
+    <string name="status_compact_ok">Up to date · %1$s</string>
+    <string name="status_compact_stale">Might be out of date · %1$s</string>
+    <string name="status_compact_failed">Last sync failed · %1$s</string>
+    <string name="status_compact_login">Log in needed</string>
+    <string name="ago_just_now">just now</string>
+    <string name="ago_minutes">%1$d min ago</string>
+    <string name="ago_one_hour">1 hour ago</string>
+    <string name="ago_hours">%1$d hours ago</string>
+    <string name="ago_yesterday">yesterday</string>
+    <string name="ago_days">%1$d days ago</string>
+    <string name="coverage_today_only">Covers today only</string>
+    <string name="coverage_until">Covers today until %1$s</string>
+    <string name="coverage_next_today_only">Next sync covers today only</string>
+    <string name="coverage_next_until">Next sync covers today until %1$s</string>
+    <string name="next_sync_soon">Next automatic sync soon</string>
+    <string name="next_sync_today">Next automatic sync around %1$s</string>
+    <string name="next_sync_tomorrow">Next automatic sync tomorrow around %1$s</string>
+    <string name="next_sync_day">Next automatic sync on %1$s around %2$s</string>
+
+    <!-- Portal screens -->
+    <string name="portal_read_error_title">Couldn\'t read Eduarte</string>
+    <string name="portal_pull_retry">%1$s\n\nPull down to try again.</string>
+    <string name="portal_reading_title">Reading Eduarte…</string>
+    <string name="portal_reading_message">This takes a few seconds.</string>
+    <string name="portal_update_error_prefix">Couldn\'t update.</string>
+    <string name="portal_error_details">%1$s\n\nDetails: %2$s</string>
+    <string name="portal_problem_network">Couldn\'t reach Eduarte. Check your internet connection.</string>
+    <string name="portal_problem_format">Eduarte\'s page looked different than expected, so it couldn\'t be read.</string>
+    <string name="portal_problem_generic">Something went wrong while reading Eduarte.</string>
+    <string name="portal_reading_info">your Eduarte information</string>
+
+    <!-- Presence / Attendance -->
+    <string name="presence_title">Attendance</string>
+    <string name="presence_reading_subjects">Reading per subject…</string>
+    <string name="presence_reading_subjects_progress">Reading per subject… %1$d/%2$d</string>
+    <string name="presence_not_read">Not read yet</string>
+    <string name="presence_no_lessons">No lessons registered</string>
+    <string name="presence_hours_present">%1$s present</string>
+    <string name="presence_hours_unknown">Present hours unknown</string>
+    <string name="presence_hours_absent">%1$s absent</string>
+    <string name="presence_hour_one">1 hour</string>
+    <string name="presence_hour_many">%1$s hours</string>
+    <string name="presence_level_good">On track</string>
+    <string name="presence_level_warning">Below 90%</string>
+    <string name="presence_level_low">Below 80%</string>
+    <string name="presence_period_school_year">School year</string>
+    <string name="presence_period_this_month">This month</string>
+    <string name="presence_period_last_month">Last month</string>
+    <string name="presence_period_this_week">This week</string>
+    <string name="presence_period_last_week">Last week</string>
+    <string name="presence_phrase_school_year">this school year</string>
+    <string name="presence_phrase_this_month">this month</string>
+    <string name="presence_phrase_last_month">last month</string>
+    <string name="presence_phrase_this_week">this week</string>
+    <string name="presence_phrase_last_week">last week</string>
+    <string name="presence_section_absence">Absence</string>
+    <string name="presence_excused">Excused</string>
+    <string name="presence_unexcused">Unexcused</string>
+    <string name="presence_report_one">1 report</string>
+    <string name="presence_report_many">%1$d reports</string>
+    <string name="presence_section_per_subject">Per subject</string>
+    <string name="presence_subjects_failed">Couldn\'t read per subject. Pull down to try again.</string>
+    <string name="presence_subjects_not_read">Not read yet. Pull down to read per subject.</string>
+    <string name="presence_subjects_partial">Read %1$d of %2$d subjects before the time limit. Pull down to try again.</string>
+    <string name="presence_subjects_empty">No subject has registered lessons %1$s.</string>
+    <string name="presence_subjects_footnote">Subjects without registered lessons are left out.</string>
+    <string name="presence_percent_present">%1$s present</string>
+    <string name="presence_percent_unknown">percentage unknown</string>
+    <string name="presence_section_recent">Recent lessons</string>
+    <string name="presence_recent_loading">Reading recent lessons…</string>
+    <string name="presence_recent_updating">Updating recent lessons…</string>
+    <string name="presence_recent_failed">Couldn\'t read the recent lessons. Pull down to try again.</string>
+    <string name="presence_recent_empty">No lessons in the last four weeks.</string>
+    <string name="presence_show_fewer">Show fewer days</string>
+    <string name="presence_show_all">Show all %1$d days</string>
+    <string name="presence_lesson_fallback">Lesson</string>
+    <string name="presence_status_present">Present</string>
+    <string name="presence_status_authorized">Excused</string>
+    <string name="presence_status_unauthorized">Unexcused</string>
+    <string name="presence_status_absent">Absent</string>
+    <string name="presence_status_na">N/A</string>
+    <string name="presence_empty_error">Couldn\'t read your attendance</string>
+    <string name="presence_empty_loading">Reading your attendance…</string>
+
+    <!-- Dossier, Documents, Courses, Groups, Study -->
+    <string name="dossier_title">Mentor notes</string>
+    <string name="dossier_empty_title">No mentor notes yet</string>
+    <string name="dossier_empty_message">Notes from talks with your mentor show up here.</string>
+    <string name="dossier_by">by %1$s</string>
+
+    <string name="documents_title">Documents</string>
+    <string name="documents_empty_title">No documents</string>
+    <string name="documents_empty_message">Letters and forms from school show up here.</string>
+    <string name="documents_footnote">Opened with your Eduarte login, in your PDF app.</string>
+    <string name="documents_opening">Opening %1$s…</string>
+    <string name="documents_missing">This document isn\'t on Eduarte anymore.</string>
+    <string name="documents_open_error">Couldn\'t open the document.</string>
+    <string name="documents_no_viewer">No app found to open this document.</string>
+
+    <string name="courses_title">Subjects</string>
+    <string name="courses_empty_title">No subjects</string>
+    <string name="courses_empty_message">Eduarte lists no active subjects for you.</string>
+    <string name="courses_since">Since %1$s</string>
+    <string name="courses_until">Until %1$s</string>
+
+    <string name="groups_title">Classes &amp; groups</string>
+    <string name="groups_empty_title">No groups</string>
+    <string name="groups_empty_message">Eduarte lists no groups for you.</string>
+    <string name="groups_student_one">1 student</string>
+    <string name="groups_student_many">%1$d students</string>
+
+    <string name="study_title">Study</string>
+    <string name="study_empty_title">No programmes</string>
+    <string name="study_empty_message">Eduarte lists no programmes for you.</string>
+    <string name="study_section_programmes">Programmes</string>
+    <string name="study_section_points">Study points</string>
+    <string name="study_points_achieved">%1$s achieved</string>
+    <string name="study_points_provisional">%1$s provisional</string>
+    <string name="study_points_not_achieved">%1$s not achieved</string>
+    <string name="study_result">Result %1$s</string>
+    <string name="study_points_footnote">Study points (SP): achieved / total.</string>
+    <string name="study_level">Level %1$d</string>
+    <string name="study_crebo">Crebo %1$s</string>
+
+    <!-- Sync worker, problems, changes & notifications -->
+    <string name="sync_no_calendar_access">Not synced: Eduarte Sync has no access to your calendar. Open the app to allow it.</string>
+    <string name="sync_login_needed_report">Not synced: log in needed. %1$s</string>
+    <string name="sync_retrying_report">Not synced yet, trying again soon. %1$s</string>
+    <string name="sync_done_report">Synced %1$d lessons until %2$d/%3$d: %4$s</string>
+    <string name="sync_failed_report">Not synced. %1$s</string>
+    <string name="sync_auth_toast_number">Open the Authenticator and tap %1$s to finish syncing</string>
+    <string name="sync_auth_toast_generic">Approve the sign-in in the Authenticator to finish syncing</string>
+
+    <string name="sync_problem_network">Couldn\'t reach Eduarte. Check your internet connection. Your calendar was not changed.</string>
+    <string name="sync_problem_signin">Microsoft\'s sign-in page showed an error, often \"try again later\". Your calendar was not changed.</string>
+    <string name="sync_problem_timeout">Eduarte didn\'t respond in time. Try again later. Your calendar was not changed.</string>
+    <string name="sync_problem_format">Eduarte\'s schedule page looked different than expected, so your calendar was not changed.</string>
+    <string name="sync_problem_generic">Something went wrong while syncing. Your calendar was not changed.</string>
+    <string name="sync_problem_cal_perm">Couldn\'t write to your calendar: Eduarte Sync has no calendar access. Open the app to allow it.</string>
+    <string name="sync_problem_cal_write">Couldn\'t write to your calendar. Try again later; if it keeps happening, clear the calendar in settings.</string>
+
+    <string name="changes_none">no changes</string>
+    <string name="changes_added">%1$d added</string>
+    <string name="changes_removed">%1$d removed</string>
+    <string name="changes_moved">%1$d moved</string>
+    <string name="changes_cancelled">%1$d cancelled</string>
+    <string name="changes_changed">%1$d changed</string>
+    <string name="changes_is_cancelled">%1$s is cancelled</string>
+    <string name="changes_no_longer_cancelled">%1$s is no longer cancelled</string>
+    <string name="changes_room_changed">%1$s: room %2$s → %3$s</string>
+    <string name="changes_room_none">none</string>
+
+    <string name="notif_login_title">Log in to Eduarte again</string>
+    <string name="notif_login_tap">%1$s Tap to log in, your schedule syncs right after.</string>
+    <string name="notif_login_rejected">Microsoft said the saved password is wrong, so it isn\'t filled in anymore. Log in once with your current password.</string>
+    <string name="notif_login_password_saved">Microsoft asked for your password and the saved one didn\'t work (or none is saved yet).</string>
+    <string name="notif_login_password_off">Microsoft asks for your password again. Turn on \"Fill in my email and password\" in settings to have it filled in for you.</string>
+    <string name="notif_login_authenticator">Microsoft wants you to approve the sign-in in the Authenticator.</string>
+    <string name="notif_login_error">Microsoft showed an error while signing in.</string>
+    <string name="notif_login_expired">Your Eduarte login has expired.</string>
+    <string name="notif_failed_title">Schedule not synced</string>
+    <string name="notif_approve_reading_schedule">your schedule</string>
+    <string name="notif_approve_title_number">Tap %1$s in the Authenticator</string>
+    <string name="notif_approve_title_generic">Approve the sign-in in the Authenticator</string>
+    <string name="notif_approve_text">Microsoft wants to confirm it\'s you before Eduarte Sync can read %1$s. It continues by itself once you approve.</string>
+    <string name="notif_syncing_title">Syncing schedule</string>
+    <string name="notif_changes_title">Schedule changed: %1$s</string>
+    <string name="notif_changes_more">and %1$d more</string>
+    <string name="notif_changes_ignore">Ignore</string>
+    <string name="notif_muted_ok">Change notifications are off. Turn them back on in Android settings: Apps &gt; Eduarte Sync &gt; Notifications &gt; Schedule changes.</string>
+    <string name="notif_muted_denied">Android didn\'t allow muting from here. Turn them off in Android settings: Apps &gt; Eduarte Sync &gt; Notifications &gt; Schedule changes.</string>
+    <string name="channel_problems_name">Sync problems</string>
+    <string name="channel_problems_desc">Login expired or the schedule could not be synced</string>
+    <string name="channel_changes_name">Schedule changes</string>
+    <string name="channel_changes_desc">What changed in your schedule after a sync</string>
+    <string name="channel_signin_name">Approve sign-in</string>
+    <string name="channel_signin_desc">When a sync you started needs you to approve the sign-in in the Authenticator</string>
+    <string name="channel_syncing_name">Syncing</string>
+    <string name="channel_syncing_desc">Only on older Android versions, while a sync you started runs</string>
 
     <!-- Lessons widget -->
     <string name="widget_name">Lessons</string>
-    <string name="widget_description">Your next lessons from the Eduarte rooster calendar</string>
+    <string name="widget_description">Your next lessons from the Eduarte calendar</string>
     <string name="widget_title">Lessons</string>
     <string name="widget_today">Today</string>
     <string name="widget_tomorrow">Tomorrow</string>
@@ -18,7 +422,7 @@
     <string name="widget_synced">Synced %1$s</string>
     <string name="widget_not_synced">Not synced yet</string>
     <string name="widget_sync_now">Sync now</string>
-    <string name="widget_syncing">Syncing schedule...</string>
+    <string name="widget_syncing">Syncing schedule…</string>
     <string name="widget_no_lessons">No lessons coming up</string>
     <string name="widget_open_app">Open Eduarte Sync to set up your schedule</string>
     <string name="widget_no_calendar_app">No calendar app found to open this lesson</string>

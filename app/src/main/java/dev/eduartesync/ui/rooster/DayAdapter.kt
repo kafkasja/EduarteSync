@@ -13,9 +13,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import dev.eduartesync.R
+import dev.eduartesync.settings.AppLocale
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import com.google.android.material.R as MaterialR
 
 /** A row in one day's list. */
@@ -25,9 +25,7 @@ sealed interface DayRow {
     data class Empty(val kind: EmptyDay, val past: Boolean) : DayRow
 }
 
-private val dayFormat = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)
-
-/** The list of one day in the Rooster pager: header, then lessons with free time, or why it's empty. */
+/** The list of one day in the Schedule pager: header, then lessons with free time, or why it's empty. */
 class DayAdapter(
     private val onLesson: (ScheduleLesson) -> Unit,
     private val onEmptyAction: (EmptyDay) -> Unit,
@@ -64,19 +62,23 @@ class DayAdapter(
             is DayRow.Item -> when (val item = row.item) {
                 is DayItem.Lesson -> bindLesson(view, item, row.ended)
                 is DayItem.Free -> bindFree(view, item)
-                is DayItem.Now -> view.findViewById<TextView>(R.id.text).text = "Now ${clock(item.millis)}"
+                is DayItem.Now -> view.findViewById<TextView>(R.id.text).text =
+                    view.context.getString(R.string.rooster_now_at, clock(item.millis))
             }
         }
     }
 
     private fun bindHeader(view: View, row: DayRow.Header) {
-        val text = dayHeader(row.date, row.today, row.lessons)
+        val context = view.context
+        val dayFormat = DateTimeFormatter.ofPattern("EEEE d MMMM", AppLocale.displayLocale(context))
+        val text = dayHeader(context, row.date, row.today, row.lessons)
         (view as TextView).text = text
         // The week strip shows the date; a screen reader gets it here too.
         view.contentDescription = "${row.date.format(dayFormat)}, $text"
     }
 
     private fun bindLesson(view: View, item: DayItem.Lesson, ended: Boolean) {
+        val context = view.context
         val lesson = item.lesson
         val card = view as MaterialCardView
         card.strokeWidth = if (item.now) view.resources.getDimensionPixelSize(R.dimen.now_stroke) else 0
@@ -94,8 +96,18 @@ class DayAdapter(
         }
         val badge = view.findViewById<TextView>(R.id.badge)
         when {
-            lesson.cancelled -> showBadge(badge, "Cancelled", MaterialR.attr.colorErrorContainer, MaterialR.attr.colorOnErrorContainer)
-            item.now -> showBadge(badge, "Now", MaterialR.attr.colorPrimary, MaterialR.attr.colorOnPrimary)
+            lesson.cancelled -> showBadge(
+                badge,
+                context.getString(R.string.rooster_cancelled),
+                MaterialR.attr.colorErrorContainer,
+                MaterialR.attr.colorOnErrorContainer,
+            )
+            item.now -> showBadge(
+                badge,
+                context.getString(R.string.rooster_now),
+                MaterialR.attr.colorPrimary,
+                MaterialR.attr.colorOnPrimary,
+            )
             else -> badge.visibility = View.GONE
         }
 
@@ -111,38 +123,53 @@ class DayAdapter(
 
         view.contentDescription = listOfNotNull(
             lesson.name,
-            "${clock(lesson.startMillis)} to ${clock(lesson.endMillis)}",
-            lesson.room.takeIf { it.isNotBlank() }?.let { "room $it" },
+            context.getString(R.string.rooster_a11y_time_range, clock(lesson.startMillis), clock(lesson.endMillis)),
+            lesson.room.takeIf { it.isNotBlank() }?.let { context.getString(R.string.rooster_a11y_room, it) },
             who.takeIf { it.isNotEmpty() },
-            "cancelled".takeIf { lesson.cancelled },
-            "now".takeIf { item.now },
+            context.getString(R.string.rooster_a11y_cancelled).takeIf { lesson.cancelled },
+            context.getString(R.string.rooster_a11y_now).takeIf { item.now },
         ).joinToString(", ")
         view.setOnClickListener { onLesson(lesson) }
     }
 
     private fun bindFree(view: View, item: DayItem.Free) {
+        val context = view.context
         view.findViewById<TextView>(R.id.text).apply {
-            text = if (item.now) "Free now · until ${clock(item.endMillis)}" else "Free · ${formatDuration(item.minutes)}"
+            text = if (item.now) {
+                context.getString(R.string.rooster_free_now, clock(item.endMillis))
+            } else {
+                context.getString(R.string.rooster_free_duration, formatDuration(context, item.minutes))
+            }
             setTextColor(MaterialColors.getColor(this, if (item.now) MaterialR.attr.colorPrimary else MaterialR.attr.colorOnSurfaceVariant))
         }
     }
 
     private fun bindEmpty(view: View, row: DayRow.Empty) {
+        val context = view.context
         val (icon, title, message, action) = when (row.kind) {
             EmptyDay.NO_ACCESS -> EmptyText(
-                R.drawable.ic_lock, "Calendar access needed",
-                "Your rooster is kept in a calendar on this phone. Allow access to see it here.", "Allow access",
+                R.drawable.ic_lock,
+                context.getString(R.string.rooster_empty_no_access_title),
+                context.getString(R.string.rooster_empty_no_access_message),
+                context.getString(R.string.rooster_empty_no_access_action),
             )
             EmptyDay.NOT_SYNCED_YET -> EmptyText(
-                R.drawable.ic_sync, "Not synced yet", "Pull down to get your rooster from Eduarte.", "Sync now",
+                R.drawable.ic_sync,
+                context.getString(R.string.rooster_empty_not_synced_title),
+                context.getString(R.string.rooster_empty_not_synced_message),
+                context.getString(R.string.common_sync_now),
             )
             EmptyDay.NOT_SYNCED_THIS_FAR -> EmptyText(
-                R.drawable.ic_calendar, "Not synced this far ahead",
-                "Change the range in settings to see more weeks.", "Open settings",
+                R.drawable.ic_calendar,
+                context.getString(R.string.rooster_empty_not_far_title),
+                context.getString(R.string.rooster_empty_not_far_message),
+                context.getString(R.string.rooster_empty_not_far_action),
             )
             EmptyDay.NO_LESSONS -> EmptyText(
-                R.drawable.ic_event_busy, "No lessons",
-                if (row.past) "There were no lessons on this day." else "Nothing on your rooster. Enjoy the free day.", null,
+                R.drawable.ic_event_busy,
+                context.getString(R.string.rooster_empty_no_lessons_title),
+                context.getString(if (row.past) R.string.rooster_empty_no_lessons_past else R.string.rooster_empty_no_lessons_future),
+                null,
             )
         }
         view.findViewById<ImageView>(R.id.icon).setImageResource(icon)

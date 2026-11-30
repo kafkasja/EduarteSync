@@ -2,6 +2,7 @@ package dev.eduartesync.auth
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import androidx.core.view.WindowCompat
@@ -17,6 +18,8 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import dev.eduartesync.Config
+import dev.eduartesync.R
+import dev.eduartesync.settings.AppLocale
 import dev.eduartesync.sync.SyncScheduler
 
 /**
@@ -25,6 +28,9 @@ import dev.eduartesync.sync.SyncScheduler
  * When the user chose to save their login, the email and password are filled in for them.
  */
 class LoginActivity : Activity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocale.localize(newBase))
+    }
     private lateinit var webView: WebView
     private var done = false
     private var fillLogin = false
@@ -86,7 +92,7 @@ class LoginActivity : Activity() {
      * before the first login. Same setting as in settings, see [SavedLogin].
      */
     private fun rememberBox() = CheckBox(this).apply {
-        text = "Remember my email and password, encrypted on this phone"
+        text = getString(R.string.login_remember)
         isChecked = fillLogin
         val dp = resources.displayMetrics.density
         // The box has its own inset of about 4dp, which makes the usual 16dp side margin.
@@ -145,7 +151,7 @@ class LoginActivity : Activity() {
         if (typedPassword != null) SavedLogin.setPasswordRejected(this, false)
         SyncScheduler.updatePeriodic(this)
         SyncScheduler.syncNow(this, quiet = true) // the app shows the result itself
-        Toast.makeText(this, "Logged in, syncing your schedule...", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, R.string.login_done_toast, Toast.LENGTH_SHORT).show()
         finish()
     }
 

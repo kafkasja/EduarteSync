@@ -7,11 +7,11 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.google.android.material.color.MaterialColors
+import dev.eduartesync.R
+import dev.eduartesync.settings.AppLocale
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
-import java.util.Locale
-import dev.eduartesync.R
 import com.google.android.material.R as MaterialR
 
 /**
@@ -19,15 +19,19 @@ import com.google.android.material.R as MaterialR
  * days with lessons. Tapping a day picks it.
  */
 class WeekStrip(private val container: LinearLayout, private val onPick: (LocalDate) -> Unit) {
-    private val longDay = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)
-
     fun show(days: List<LocalDate>, selected: LocalDate, today: LocalDate, lessonCount: (LocalDate) -> Int) {
         container.removeAllViews()
-        val inflater = LayoutInflater.from(container.context)
+        val context = container.context
+        val locale = AppLocale.displayLocale(context)
+        val longDay = DateTimeFormatter.ofPattern("EEEE d MMMM", locale)
+        val inflater = LayoutInflater.from(context)
         for (day in days) {
             val cell = inflater.inflate(R.layout.item_week_day, container, false)
             val number = cell.findViewById<TextView>(R.id.number)
-            cell.findViewById<TextView>(R.id.weekday).text = day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
+            val shortDay = day.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
+                .trimEnd('.')
+                .replaceFirstChar { it.titlecase(locale) }
+            cell.findViewById<TextView>(R.id.weekday).text = shortDay
             number.text = day.dayOfMonth.toString()
             style(number, isSelected = day == selected, isToday = day == today)
 
@@ -36,10 +40,16 @@ class WeekStrip(private val container: LinearLayout, private val onPick: (LocalD
                 visibility = if (count > 0) View.VISIBLE else View.INVISIBLE
                 backgroundTintList = ColorStateList.valueOf(color(MaterialR.attr.colorOutline))
             }
+            val lessonsLabel = if (count == 1) {
+                context.getString(R.string.rooster_lesson_one)
+            } else {
+                context.getString(R.string.rooster_lesson_many, count)
+            }
             cell.contentDescription = buildString {
                 append(day.format(longDay))
-                if (day == today) append(", today")
-                append(if (count == 1) ", 1 lesson" else ", $count lessons")
+                if (day == today) append(context.getString(R.string.rooster_a11y_today))
+                append(", ")
+                append(lessonsLabel)
             }
             cell.isSelected = day == selected
             cell.setOnClickListener { onPick(day) }

@@ -4,17 +4,18 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import dev.eduartesync.R
+import dev.eduartesync.settings.AppLocale
 
 /** Handles the "Ignore" button on the schedule changes notification. */
 class IgnoreChangesReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val message = if (Notifier.muteChanges(context)) {
-            "Change notifications are off. Turn them back on in Android settings: " +
-                "Apps > Eduarte Sync > Notifications > Schedule changes."
+        val localized = AppLocale.localize(context)
+        val messageRes = if (Notifier.muteChanges(localized)) {
+            R.string.notif_muted_ok
         } else {
-            "Android didn't allow muting from here. Turn them off in Android settings: " +
-                "Apps > Eduarte Sync > Notifications > Schedule changes."
+            R.string.notif_muted_denied
         }
-        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        Toast.makeText(localized, messageRes, Toast.LENGTH_LONG).show()
     }
 }

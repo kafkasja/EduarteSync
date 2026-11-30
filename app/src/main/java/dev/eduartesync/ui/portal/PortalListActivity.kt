@@ -1,6 +1,5 @@
 package dev.eduartesync.ui.portal
 
-import dev.eduartesync.ui.LoadingLine
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -8,6 +7,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -17,6 +17,7 @@ import dev.eduartesync.R
 import dev.eduartesync.auth.LoginActivity
 import dev.eduartesync.records.PortalStore
 import dev.eduartesync.records.Record
+import dev.eduartesync.ui.LoadingLine
 import dev.eduartesync.ui.prepareScreen
 import dev.eduartesync.ui.setUpScreen
 import dev.eduartesync.ui.showUpdated
@@ -24,22 +25,26 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
- * A screen that shows one portal page, opened from the Meer tab. It works like the Cijfers
+ * A screen that shows one portal page, opened from the More tab. It works like the Grades
  * tab: what was read last time shows right away (also offline), opening the screen reads the
  * portal again when that is older than [STALE_MS], and pulling down always does.
  *
  * Subclasses say what to read ([fetch]), where to keep it ([record]) and how to show it ([render]).
  */
 abstract class PortalListActivity<T> : AppCompatActivity() {
-    protected abstract val screenTitle: String
+    @get:StringRes
+    protected abstract val screenTitleRes: Int
     protected abstract val record: Record<T>
     protected abstract suspend fun fetch(): T
     protected abstract fun isEmpty(value: T): Boolean
     protected abstract fun render(content: LinearLayout, value: T)
 
     /** Shown when the page was read and has nothing, e.g. "No documents". */
-    protected abstract val emptyTitle: String
-    protected abstract val emptyMessage: String
+    @get:StringRes
+    protected abstract val emptyTitleRes: Int
+
+    @get:StringRes
+    protected abstract val emptyMessageRes: Int
 
     @get:DrawableRes
     protected open val emptyIcon: Int = R.drawable.ic_school
@@ -55,7 +60,7 @@ abstract class PortalListActivity<T> : AppCompatActivity() {
         prepareScreen()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_portal_list)
-        setUpScreen(screenTitle)
+        setUpScreen(getString(screenTitleRes))
         store = PortalStore(this)
 
         refresh = findViewById(R.id.refresh)
@@ -100,9 +105,9 @@ abstract class PortalListActivity<T> : AppCompatActivity() {
 
         val failed = problem
         val (title, message) = when {
-            stored != null -> emptyTitle to emptyMessage
-            failed != null -> "Couldn't read Eduarte" to failed.message + "\n\nPull down to try again."
-            else -> "Reading Eduarte…" to "This takes a few seconds."
+            stored != null -> getString(emptyTitleRes) to getString(emptyMessageRes)
+            failed != null -> getString(R.string.portal_read_error_title) to getString(R.string.portal_pull_retry, failed.message)
+            else -> getString(R.string.portal_reading_title) to getString(R.string.portal_reading_message)
         }
         findViewById<ImageView>(R.id.emptyIcon).setImageResource(emptyIcon)
         findViewById<TextView>(R.id.emptyTitle).text = title
@@ -118,18 +123,18 @@ abstract class PortalListActivity<T> : AppCompatActivity() {
     }
 
     /** A short message at the bottom, with "Log in" when only that helps, otherwise "Details". */
-    protected fun showProblem(problem: PortalProblem, prefix: String = "Couldn't update.") {
+    protected fun showProblem(problem: PortalProblem, prefix: String = getString(R.string.portal_update_error_prefix)) {
         val bar = Snackbar.make(findViewById(R.id.root), "$prefix ${problem.message}", Snackbar.LENGTH_LONG)
-        if (problem.needsLogin) bar.setAction("Log in") { startActivity(Intent(this, LoginActivity::class.java)) }
-        else bar.setAction("Details") { showDetails(problem) }
+        if (problem.needsLogin) bar.setAction(R.string.common_log_in) { startActivity(Intent(this, LoginActivity::class.java)) }
+        else bar.setAction(R.string.common_details) { showDetails(problem) }
         bar.show()
     }
 
     private fun showDetails(problem: PortalProblem) {
         MaterialAlertDialogBuilder(this)
-            .setTitle("Couldn't read Eduarte")
-            .setMessage("${problem.message}\n\nDetails: ${problem.details}")
-            .setPositiveButton("Close", null)
+            .setTitle(R.string.portal_read_error_title)
+            .setMessage(getString(R.string.portal_error_details, problem.message, problem.details))
+            .setPositiveButton(R.string.common_close, null)
             .show()
     }
 

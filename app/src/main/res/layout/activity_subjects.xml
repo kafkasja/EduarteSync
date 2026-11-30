@@ -26,7 +26,7 @@
                 style="@style/Footnote"
                 android:paddingTop="4dp"
                 android:paddingBottom="12dp"
-                android:text="Tap a subject to change its name, emoji or color."
+                android:text="@string/subjects_intro"
                 android:textAppearance="?attr/textAppearanceBodyMedium" />
 
             <com.google.android.material.card.MaterialCardView
@@ -62,7 +62,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:paddingTop="12dp"
-                    android:text="No subjects yet"
+                    android:text="@string/subjects_empty_title"
                     android:textAppearance="?attr/textAppearanceTitleMedium"
                     android:textColor="?attr/colorOnSurface" />
 
@@ -71,7 +71,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:paddingTop="4dp"
-                    android:text="Your subjects show up here after a sync."
+                    android:text="@string/subjects_empty_message"
                     android:textAppearance="?attr/textAppearanceBodyMedium"
                     android:textColor="?attr/colorOnSurfaceVariant" />
             </LinearLayout>

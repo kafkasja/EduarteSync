@@ -12,6 +12,7 @@ import android.widget.RemoteViews
 import android.widget.Toast
 import dev.eduartesync.Config
 import dev.eduartesync.R
+import dev.eduartesync.settings.AppLocale
 import dev.eduartesync.settings.AppSettings
 import dev.eduartesync.sync.SyncScheduler
 import dev.eduartesync.ui.MainActivity
@@ -36,7 +37,8 @@ class LessonWidget : AppWidgetProvider() {
         when (intent.action) {
             ACTION_SYNC -> {
                 SyncScheduler.syncNow(context)
-                Toast.makeText(context, R.string.widget_syncing, Toast.LENGTH_SHORT).show()
+                val localized = AppLocale.localize(context)
+                Toast.makeText(localized, R.string.widget_syncing, Toast.LENGTH_SHORT).show()
             }
             ACTION_TICK -> refresh(context)
             else -> super.onReceive(context, intent)
@@ -74,27 +76,30 @@ class LessonWidget : AppWidgetProvider() {
 
         /** Header, empty message, click handlers and the link to the rows. */
         private fun frame(context: Context, content: WidgetContent, now: Long): RemoteViews {
-            val views = RemoteViews(context.packageName, R.layout.widget_lessons)
+            val localized = AppLocale.localize(context)
+            val locale = AppLocale.displayLocale(localized)
+            val views = RemoteViews(localized.packageName, R.layout.widget_lessons)
             val today = Instant.ofEpochMilli(now).atZone(Config.ZONE).toLocalDate()
             val header = when (content) {
                 is WidgetContent.Day -> dayHeader(
                     content.date, today,
-                    context.getString(R.string.widget_today), context.getString(R.string.widget_tomorrow),
+                    localized.getString(R.string.widget_today), localized.getString(R.string.widget_tomorrow),
+                    locale,
                 )
-                else -> context.getString(R.string.widget_title)
+                else -> localized.getString(R.string.widget_title)
             }
             views.setTextViewText(R.id.day, header)
 
-            val synced = syncedWhen(AppSettings(context).lastSyncAt, now, Config.ZONE)
+            val synced = syncedWhen(AppSettings(localized).lastSyncAt, now, Config.ZONE, locale)
             views.setTextViewText(
                 R.id.synced,
-                if (synced == null) context.getString(R.string.widget_not_synced)
-                else context.getString(R.string.widget_synced, synced),
+                if (synced == null) localized.getString(R.string.widget_not_synced)
+                else localized.getString(R.string.widget_synced, synced),
             )
 
             views.setTextViewText(
                 R.id.empty,
-                context.getString(
+                localized.getString(
                     if (content is WidgetContent.NeedsApp) R.string.widget_open_app else R.string.widget_no_lessons
                 ),
             )

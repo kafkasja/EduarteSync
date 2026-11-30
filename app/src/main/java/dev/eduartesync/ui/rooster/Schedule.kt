@@ -1,9 +1,12 @@
 package dev.eduartesync.ui.rooster
 
+import android.content.Context
 import dev.eduartesync.Config
+import dev.eduartesync.R
 import dev.eduartesync.calendar.CalendarInstance
 import dev.eduartesync.calendar.readEventText
 import dev.eduartesync.grades.formatDutch
+import dev.eduartesync.settings.AppLocale
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -14,7 +17,7 @@ import java.time.temporal.TemporalAdjusters
 import java.time.temporal.WeekFields
 import java.util.Locale
 
-/** One lesson as the Rooster tab shows it. Free of Android classes, so it can be tested. */
+/** One lesson as the Schedule tab shows it. Free of Android classes, so it can be tested. */
 data class ScheduleLesson(
     val eventId: Long,
     val name: String,
@@ -100,7 +103,7 @@ fun dateOf(millis: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(millis)
 
 /**
  * The one line above a day's lessons: "Tomorrow · 3 lessons · 13:15 – 16:30", or the weekday
- * ("Wednesday · ...") for days further away. The date itself is in the week strip right above.
+ * ("Wednesday · ...") for days further away. Pure-JVM overload used by unit tests.
  */
 fun dayHeader(date: LocalDate, today: LocalDate, lessons: List<ScheduleLesson>): String {
     val day = when (date) {
@@ -117,6 +120,28 @@ fun dayHeader(date: LocalDate, today: LocalDate, lessons: List<ScheduleLesson>):
     return "$day · $count · $hours"
 }
 
+/** Localized day header for Android UI. */
+fun dayHeader(context: Context, date: LocalDate, today: LocalDate, lessons: List<ScheduleLesson>): String {
+    val locale = AppLocale.displayLocale(context)
+    val day = when (date) {
+        today -> context.getString(R.string.rooster_today)
+        today.plusDays(1) -> context.getString(R.string.rooster_tomorrow)
+        today.minusDays(1) -> context.getString(R.string.rooster_yesterday)
+        else -> date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
+            .replaceFirstChar { it.titlecase(locale) }
+    }
+    if (lessons.isEmpty()) return day
+    val cancelled = lessons.count { it.cancelled }
+    val baseCount = if (lessons.size == 1) {
+        context.getString(R.string.rooster_lesson_one)
+    } else {
+        context.getString(R.string.rooster_lesson_many, lessons.size)
+    }
+    val count = baseCount + if (cancelled > 0) " ${context.getString(R.string.rooster_cancelled_count, cancelled)}" else ""
+    val hours = "${clock(lessons.minOf { it.startMillis })} – ${clock(lessons.maxOf { it.endMillis })}"
+    return "$day · $count · $hours"
+}
+
 /** Minutes of lesson time in [lessons], leaving out cancelled ones. */
 fun lessonMinutes(lessons: List<ScheduleLesson>): Long =
     lessons.filter { !it.cancelled }.sumOf { (it.endMillis - it.startMillis) / 60_000 }
@@ -129,6 +154,13 @@ fun weekTitle(monday: LocalDate, minutes: Long): String {
     return "Week $number · $hours h"
 }
 
+fun weekTitle(context: Context, monday: LocalDate, minutes: Long): String {
+    val number = monday.get(WeekFields.ISO.weekOfWeekBasedYear())
+    if (minutes <= 0) return context.getString(R.string.rooster_week, number)
+    val hours = formatDutch(minutes / 60.0).removeSuffix(",0")
+    return context.getString(R.string.rooster_week_hours, number, hours)
+}
+
 private val timeFormat = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
 
 /** "08:30" in the school's time zone. */
@@ -139,6 +171,12 @@ fun formatDuration(minutes: Long): String = when {
     minutes < 60 -> "$minutes min"
     minutes % 60 == 0L -> "${minutes / 60} h"
     else -> "${minutes / 60} h ${minutes % 60} min"
+}
+
+fun formatDuration(context: Context, minutes: Long): String = when {
+    minutes < 60 -> context.getString(R.string.rooster_duration_min, minutes)
+    minutes % 60 == 0L -> context.getString(R.string.rooster_duration_h, minutes / 60)
+    else -> context.getString(R.string.rooster_duration_h_min, minutes / 60, minutes % 60)
 }
 
 private fun isWeekend(date: LocalDate) = date.dayOfWeek == DayOfWeek.SATURDAY || date.dayOfWeek == DayOfWeek.SUNDAY

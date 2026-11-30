@@ -42,7 +42,7 @@
         style="@style/Badge"
         android:layout_marginStart="28dp"
         android:layout_marginTop="8dp"
-        android:text="Cancelled" />
+        android:text="@string/rooster_cancelled" />
 
     <TextView
         android:id="@+id/time"
@@ -78,7 +78,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
             android:layout_weight="1"
-            android:text="Rename" />
+            android:text="@string/lesson_rename" />
 
         <Button
             android:id="@+id/openInCalendar"
@@ -86,8 +86,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Calendar"
-            android:contentDescription="Open in calendar"
+            android:text="@string/lesson_calendar"
+            android:contentDescription="@string/lesson_open_calendar_desc"
             app:icon="@drawable/ic_open_in_new" />
     </LinearLayout>
 </LinearLayout>

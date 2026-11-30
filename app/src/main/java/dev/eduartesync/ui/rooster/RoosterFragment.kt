@@ -187,8 +187,9 @@ class RoosterFragment : Fragment(R.layout.fragment_rooster) {
         // All seven days: a weekend lesson counts even on a week whose weekend has no page.
         val minutes = lessonMinutes((0L..6L).flatMap { data.lessonsOn(monday.plusDays(it)) })
         view.findViewById<TextView>(R.id.weekTitle).apply {
-            text = weekTitle(monday, minutes)
-            contentDescription = "$text. Go to today"
+            val title = weekTitle(requireContext(), monday, minutes)
+            text = title
+            contentDescription = getString(R.string.rooster_go_to_today, title)
         }
         weekStrip.show(week, day, today()) { data.lessonsOn(it).size }
 
@@ -261,10 +262,13 @@ class RoosterFragment : Fragment(R.layout.fragment_rooster) {
      */
     private fun showResult(userStarted: Boolean) {
         val result = settings.lastSyncResult?.lineSequence()?.firstOrNull()?.takeIf { it.isNotBlank() } ?: return
-        if (!SyncStatus.shouldAnnounce(result, userStarted)) return
+        val outcome = settings.lastSyncOutcome
+        if (!SyncStatus.shouldAnnounce(result, userStarted, outcome, getString(R.string.changes_none))) return
         val snackbar = Snackbar.make(requireView(), result, Snackbar.LENGTH_LONG)
             .setAnchorView(requireActivity().findViewById(R.id.bottomNav))
-        if (!result.startsWith("Synced")) snackbar.setAction("Details") { status.showDetails() }
+        if (!SyncStatus.isSuccessfulResult(result, outcome)) {
+            snackbar.setAction(R.string.common_details) { status.showDetails() }
+        }
         snackbar.show()
     }
 
